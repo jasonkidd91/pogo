@@ -4,7 +4,7 @@
  * GENERATED — do not hand-edit. Regenerate with: python3 scripts/update_events.py
  * Source: https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/events.json
  *         (ScrapedDuck, which scrapes https://leekduck.com/events/)
- * Fetched: 2026-11-28 01:47 local
+ * Fetched: 2026-11-29 00:14 local
  *
  * EVENTS ARE LIVE DATA. events.js fetches the feed above on every page load and renders
  * that; this file is only what it shows while the fetch is in flight or if it fails, and
@@ -23,7 +23,7 @@
  * rotations are published. events.js branches on the suffix; do not normalise it away.
  */
 
-const EVENTS_FETCHED = "2026-11-28 01:47";
+const EVENTS_FETCHED = "2026-11-29 00:14";
 const EVENTS_SOURCE = "https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/events.json";
 
 const EVENTS_SNAPSHOT = [
@@ -35,7 +35,6 @@ const EVENTS_SNAPSHOT = [
   {"id": "twilight-wishes-2026", "name": "Twilight Wishes", "type": "event", "heading": "Event", "link": "https://leekduck.com/events/twilight-wishes-2026/", "start": "2026-11-24T10:00:00.000", "end": "2026-11-30T20:00:00.000", "blurb": "Celebrate Twilight Wishes with Espeon wearing a sun scarf, Umbreon wearing a moon scarf, and Rockruff! Enjoy increased chances to encounter Shiny Staryu and Shiny Elgyem, event-themed raids and Field Research, and rewards and bonuses from the event…", "has": ["bonuses", "spawns", "raids", "research", "shiny"], "caveats": [{"k": "costume", "t": "Celebrate Twilight Wishes with Espeon wearing a sun scarf, Umbreon wearing a moon scarf, and Rockruff!"}, {"k": "shiny", "t": "Enjoy increased chances to encounter Shiny Staryu and Shiny Elgyem, event-themed raids and Field Research, and rewards and bonuses from the event GO Pass."}, {"k": "move", "t": "Evolve them to get Shiny Starmie and Shiny Beheeyem."}]},
   {"id": "deoxys-normal-defense-attack-speed-formes-in-5-star-raid-battles-november-2026", "name": "Deoxys (Normal, Defense, Attack, and Speed Formes) in 5-star Raid Battles", "type": "raid-battles", "heading": "Raid Battles", "link": "https://leekduck.com/events/deoxys-normal-defense-attack-speed-formes-in-5-star-raid-battles-november-2026/", "start": "2026-11-25T06:00:00.000", "end": "2026-12-01T22:00:00.000", "mons": ["Deoxys (Normal)", "Deoxys (Defense)", "Deoxys (Attack)", "Deoxys (Speed)"], "blurb": "Raid bosses change at 6:00 a.m. local time. There will also be a Raid Hour featuring Deoxys (Normal, Defense, Attack, and Speed Formes) from 6:00 p.m. to 7:00 p.m. local time on November 25.", "has": ["raids", "shiny"]},
   {"id": "mega-metagross-in-mega-raids-november-2026", "name": "Mega Metagross in Mega Raids", "type": "raid-battles", "heading": "Raid Battles", "link": "https://leekduck.com/events/mega-metagross-in-mega-raids-november-2026/", "start": "2026-11-25T06:00:00.000", "end": "2026-12-01T22:00:00.000", "mons": ["Mega Metagross"], "blurb": "Raid bosses change at 6:00 a.m. local time.", "has": ["raids", "shiny"]},
-  {"id": "pokemonspotlighthour2026-11-26", "name": "Noibat Spotlight Hour", "type": "pokemon-spotlight-hour", "heading": "Pokémon Spotlight Hour", "link": "https://leekduck.com/events/pokemonspotlighthour2026-11-26/", "start": "2026-11-26T18:00:00.000", "end": "2026-11-26T19:00:00.000", "bonus": "2× Catch Candy", "mons": ["Noibat"]},
   {"id": "clefable-super-mega-raid-day-2026", "name": "Clefable Super Mega Raid Day", "type": "raid-day", "heading": "Raid Day", "link": "https://leekduck.com/events/clefable-super-mega-raid-day-2026/", "start": "2026-11-28T14:00:00.000", "end": "2026-11-28T17:00:00.000", "blurb": "Mega Clefable makes its Pokémon GO debut during Clefable Super Mega Raid Day on Saturday, November 28, 2026, from 2:00 p.m. to 5:00 p.m. local time!", "has": ["bonuses", "raids", "research", "shiny"], "caveats": [{"k": "debut", "t": "Mega Clefable makes its Pokémon GO debut during Clefable Super Mega Raid Day on Saturday, November 28, 2026, from 2:00 p.m. to 5:00 p.m. local time!"}, {"k": "shiny", "t": "Trainers will have an increased chance of encountering Shiny Clefable from Super Mega Raids."}]},
   {"id": "max-mondays-2026-11-30", "name": "Dynamax Cryogonal during Max Monday", "type": "max-mondays", "heading": "Max Mondays", "link": "https://leekduck.com/events/max-mondays-2026-11-30/", "start": "2026-11-30T06:00:00.000", "end": "2026-11-30T21:00:00.000"},
   {"id": "tropical-paradise-2026", "name": "Tropical Paradise", "type": "event", "heading": "Event", "link": "https://leekduck.com/events/tropical-paradise-2026/", "start": "2026-12-01T10:00:00.000", "end": "2026-12-07T20:00:00.000", "blurb": "Pyukumuku makes its Pokémon GO debut, and Mega Slowbro can reach the Super Max Mega Level for the first time! Enjoy event-themed wild encounters, raids, and Field Research, plus rewards and bonuses from the event GO Pass.", "has": ["bonuses", "spawns", "raids", "research", "shiny"], "caveats": [{"k": "debut", "t": "Pyukumuku makes its Pokémon GO debut, and Mega Slowbro can reach the Super Max Mega Level for the first time!"}, {"k": "shiny", "t": "Pyukumuku will be available in its Shiny variant from its debut!"}]},
