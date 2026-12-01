@@ -4,7 +4,7 @@
  * GENERATED — do not hand-edit. Regenerate with: python3 scripts/update_events.py
  * Source: https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/events.json
  *         (ScrapedDuck, which scrapes https://leekduck.com/events/)
- * Fetched: 2026-11-30 01:10 local
+ * Fetched: 2026-12-01 08:52 local
  *
  * EVENTS ARE LIVE DATA. events.js fetches the feed above on every page load and renders
  * that; this file is only what it shows while the fetch is in flight or if it fails, and
@@ -23,7 +23,7 @@
  * rotations are published. events.js branches on the suffix; do not normalise it away.
  */
 
-const EVENTS_FETCHED = "2026-11-30 01:10";
+const EVENTS_FETCHED = "2026-12-01 08:52";
 const EVENTS_SOURCE = "https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/events.json";
 
 const EVENTS_SNAPSHOT = [
@@ -62,7 +62,7 @@ const EVENTS_SNAPSHOT = [
   {"id": "mega-skarmory-in-mega-raids-december-2026", "name": "Mega Skarmory in Mega Raids", "type": "raid-battles", "heading": "Raid Battles", "link": "https://leekduck.com/events/mega-skarmory-in-mega-raids-december-2026/", "start": "2026-12-16T06:00:00.000", "end": "2026-12-22T22:00:00.000", "mons": ["Mega Skarmory"], "blurb": "Raid bosses change at 6:00 a.m. local time.", "has": ["raids", "shiny"]},
   {"id": "raidhour20261216", "name": "Ho-Oh Raid Hour", "type": "raid-hour", "heading": "Raid Hour", "link": "https://leekduck.com/events/raidhour20261216/", "start": "2026-12-16T18:00:00.000", "end": "2026-12-16T19:00:00.000"},
   {"id": "pokemonspotlighthour2026-12-17", "name": "Bergmite Spotlight Hour", "type": "pokemon-spotlight-hour", "heading": "Pokémon Spotlight Hour", "link": "https://leekduck.com/events/pokemonspotlighthour2026-12-17/", "start": "2026-12-17T18:00:00.000", "end": "2026-12-17T19:00:00.000", "bonus": "2× Evolution XP", "mons": ["Bergmite"]},
-  {"id": "raid-day-december-2026", "name": "Raid Day", "type": "raid-day", "heading": "Raid Day", "link": "https://leekduck.com/events/raid-day-december-2026/", "start": "2026-12-19T14:00:00.000", "end": "2026-12-19T17:00:00.000"},
+  {"id": "clone-special-raid-day-2026", "name": "Clone Special Raid Day", "type": "raid-day", "heading": "Raid Day", "link": "https://leekduck.com/events/clone-special-raid-day-2026/", "start": "2026-12-19T00:00:00.000", "end": "2026-12-19T23:59:00.000", "blurb": "Armored Mewtwo and Clone Pokémon return during Clone Special Raid Day on December 19, 2026! This all-day event features Clone Pokémon in raids and Armored Mewtwo from 2:00 p.m. to 5:00 p.m. local time.", "has": ["bonuses", "raids", "moves", "shiny"], "caveats": [{"k": "only", "t": "Shiny Armored Mewtwo and Shiny Clone Pokémon will not be available during this event."}]},
   {"id": "max-mondays-2026-12-21", "name": "Dynamax Alolan Sandshrew during Max Monday", "type": "max-mondays", "heading": "Max Mondays", "link": "https://leekduck.com/events/max-mondays-2026-12-21/", "start": "2026-12-21T06:00:00.000", "end": "2026-12-21T21:00:00.000"},
   {"id": "winter-holiday-2026", "name": "Winter Holiday 2026", "type": "event", "heading": "Event", "link": "https://leekduck.com/events/winter-holiday-2026/", "start": "2026-12-22T10:00:00.000", "end": "2026-12-28T20:00:00.000"},
   {"id": "gbl-daydream-destinations_master-league-mega-edition_holiday-cup-great-league-edition", "name": "Master League: Mega Edition and Holiday Cup: Great League Edition | Daydream Destinations", "type": "go-battle-league", "heading": "GO Battle League", "link": "https://leekduck.com/events/gbl-daydream-destinations_master-league-mega-edition_holiday-cup-great-league-edition/", "start": "2026-12-22T21:00:00.000Z", "end": "2026-12-29T21:00:00.000Z"},
