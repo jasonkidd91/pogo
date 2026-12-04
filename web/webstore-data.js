@@ -59,6 +59,38 @@ const INGAME_SHOP = {
   remoteRaidPass: { coins: 195, via: 'Remote Raid Pass, in-game Shop — 195 coins' },
 };
 
+// Base, no-bundle-discount in-game Shop rates in PokéCoins — same "smallest standalone pack"
+// convention as WEBSTORE_BASE/WEBSTORE_ITEMS above, just in the Shop's own currency instead of
+// cash, for checking a coins-priced box or bundle (an "Ace Box"-style exchange, or a discounted
+// multi-pack like "3 Remote Raid Passes" or "600 Link Charges"). raidPass/remoteRaidPass repeat
+// the coin counts already in INGAME_SHOP above in the {price,qty,label,via} shape the calculator
+// and ref grid expect — deliberate duplication, not a second source of truth for those two
+// numbers. Cross-checked against dittobase.com's own item pages; checked by hand (there's no
+// feed), same as WEBSTORE_BASE.
+const INGAME_CHECKED = '2026-12-04';
+const INGAME_BASE = {
+  remoteRaidPass: {
+    label: 'Remote Raid Pass', price: 195, qty: 1,
+    via: 'In-game Shop — 195 coins per Remote Raid Pass',
+  },
+  raidPass: {
+    label: 'Raid Pass', price: 100, qty: 1,
+    via: 'In-game Shop — 100 coins per Raid Pass',
+  },
+  maxParticles: {
+    label: 'Max Particles', price: 150, qty: 800,
+    via: 'In-game Shop — Max Particle Pack, 150 coins for 800',
+  },
+  linkCharges: {
+    label: 'Link Charges', price: 100, qty: 200,
+    via: 'In-game Shop — 100 coins for 200 Link Charges',
+  },
+  maxMushroom: {
+    label: 'Max Mushroom', price: 400, qty: 1,
+    via: 'In-game Shop — 400 coins per Max Mushroom',
+  },
+};
+
 // A handful of other standalone items, for pricing out whatever else rides along in a promo
 // bundle (potions, berries, incubators…). Same rule as above: every row is that item's own
 // non-promotional listing, price divided by quantity — never a bundle price.
