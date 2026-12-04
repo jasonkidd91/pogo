@@ -85,10 +85,6 @@ const INGAME_BASE = {
     label: 'Link Charges', price: 100, qty: 200,
     via: 'In-game Shop — 100 coins for 200 Link Charges',
   },
-  maxMushroom: {
-    label: 'Max Mushroom', price: 400, qty: 1,
-    via: 'In-game Shop — 400 coins per Max Mushroom',
-  },
 };
 
 // A handful of other standalone items, for pricing out whatever else rides along in a promo

@@ -109,7 +109,6 @@ function renderRefGrids() {
     { label: `${INGAME_BASE.maxParticles.label} (each)`, via: INGAME_BASE.maxParticles.via, text: `${rate(INGAME_BASE.maxParticles).toFixed(4)} coins` },
     { label: `${INGAME_BASE.linkCharges.label} (each)`, via: INGAME_BASE.linkCharges.via, text: `${rate(INGAME_BASE.linkCharges).toFixed(2)} coins` },
     { label: INGAME_BASE.raidPass.label, via: INGAME_BASE.raidPass.via, text: fmtCoins(rate(INGAME_BASE.raidPass)) },
-    { label: INGAME_BASE.maxMushroom.label, via: INGAME_BASE.maxMushroom.via, text: fmtCoins(rate(INGAME_BASE.maxMushroom)) },
   ]);
 
   renderRefGrid('refgrid-cash', [
@@ -130,7 +129,7 @@ const MODES = {
   coins: {
     priceLabel: 'Box price (coins)',
     priceStep: '1', priceMode: 'numeric',
-    example: 'Example: the Ace Box — 3,200 Max Particles + 1 Max Mushroom for 650 coins.',
+    example: 'Example: 3 Remote Raid Passes for 525 coins, or 3,200 Max Particles for 650 coins.',
     otherHint: '"Other" is anything else the box throws in. Price it yourself from the ' +
       'in-game Shop rates table below, or leave it at 0 to compare on the items above alone.',
     fmt: fmtCoins,
@@ -140,7 +139,6 @@ const MODES = {
       { id: 'particles', label: 'Max Particles', base: () => INGAME_BASE.maxParticles },
       { id: 'link', label: 'Link Charges', base: () => INGAME_BASE.linkCharges },
       { id: 'raid', label: 'Raid Passes', base: () => INGAME_BASE.raidPass },
-      { id: 'mushroom', label: 'Max Mushrooms', base: () => INGAME_BASE.maxMushroom },
     ],
   },
   cash: {
@@ -275,13 +273,15 @@ document.addEventListener('DOMContentLoaded', () => {
   UI.summary('.summary', {
     stats: [
       { id: 's-remote', label: 'Remote Raid Pass (coins)' },
-      { id: 's-particles', label: 'Max Particles (per 100, coins)' },
-      { id: 's-link', label: 'Link Charges (per 100, coins)' },
+      { id: 's-particles', label: 'Max Particles (coins each)' },
+      { id: 's-link', label: 'Link Charges (coins each)' },
     ],
   });
+  // Base unit is 1 particle / 1 charge, same as the ref grid below — never scaled to "per 100"
+  // here, since that reads as if the Shop prices them per 100 rather than per single unit.
   UI.setStat('s-remote', fmtCoins(rate(INGAME_BASE.remoteRaidPass)));
-  UI.setStat('s-particles', fmtCoins(rate(INGAME_BASE.maxParticles) * 100));
-  UI.setStat('s-link', fmtCoins(rate(INGAME_BASE.linkCharges) * 100));
+  UI.setStat('s-particles', `${rate(INGAME_BASE.maxParticles).toFixed(4)} coins`);
+  UI.setStat('s-link', `${rate(INGAME_BASE.linkCharges).toFixed(2)} coins`);
 
   buildNav('value');
   renderCoinCompare();
