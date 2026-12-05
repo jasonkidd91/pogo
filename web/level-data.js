@@ -11,10 +11,12 @@
  * when the owner compared it against their own live game screen. The XP-per-level figures
  * were fine (three independent fan sites agreed, and the running total reproduces every
  * cumulative figure they report at every multiple of 5 — see `xp`/`totalXp` below), but the
- * ITEM lists were not: level 70's actual reward tray has a Master Ball, a Star Piece and 20
- * Max Particles, none of which any fan site mentioned. Three fan sites agreeing with each
+ * ITEM lists were not: level 70's actual reward tray has a Master Ball that no fan site
+ * mentioned — the Max Revive and the 20 Max Potion every fan site already claimed it has
+ * turned out to be really there too, just hidden for a while behind this file's own two icon
+ * misidentifications of that exact screenshot (see below). Three fan sites agreeing with each
  * other is not the same as agreeing with the game — they likely share a common (stale)
- * ancestor.
+ * ancestor, which is still true even though the Master Ball is the only place that mattered.
  *
  * A second mistake rode in on top of the first and is worth recording so it isn't repeated:
  * the first pass at reading these screenshots misidentified the gold multi-pointed star icon
@@ -26,6 +28,24 @@
  * level 65 screenshot. The lesson: a screenshot crop being first-party does not make a
  * confident guess about *which item it is* first-party too — that identification needs its
  * own check against a reference, every time, not memory of what the item "looks like."
+ *
+ * A THIRD mistake, same root cause, caught in the very next audit: the blue boxy flask cropped
+ * from levels 63/65/70/71 and labelled "Max Particles" was never actually placed next to
+ * anything — it was written up as "matches neither catalog" without the side-by-side that
+ * claim implies. Put next to this file's own already-downloaded `icons/max-potion.png` it is
+ * pixel-for-pixel identical: same faceted blue container, same white dispenser cap with the
+ * blue accent dot, same sparkle-filled blue liquid. It is **Max Potion**, confirmed independently
+ * at all four levels, not Max Particles — which has no numbered entry in the game's `Item` enum
+ * at all (it's a Max Battle currency) and whose actual art (a purple energy canister, agreed on
+ * by dittobase's `max-particle-pack.png` and PokeMiners' `mp_pack.png`, both independent of each
+ * other and of the blue flask) looks nothing like it. Every level below that had "Max Particles"
+ * from a screenshot now reads Max Potion instead; level 75's "Max Particles" (qty 800) is
+ * untouched because it was never screenshot-sourced in the first place — see the header note
+ * below on what stays unverified. A FOURTH, smaller mistake surfaced in the same pass: level
+ * 65's qty-3 "Super Incubator" is the plain clear-jar-with-a-tan-egg Incubator shape (matching
+ * `icons/incubator.png`), not the purple-glow capsule both catalogs show for Super Incubator —
+ * that capsule shape is what level 70's own (correctly labelled) Super Incubator slot shows,
+ * three rows up from where this one was miscopied from.
  *
  * `verified: true` on a level below means its `rewards`/`cosmetic`/`perks` were read directly
  * off the owner's own game screen (6 Dec 2026) — see the screenshots in that session. Every
@@ -228,15 +248,15 @@ const LEVELS = [
     rewards: [{ item: 'Ultra Ball', qty: 20 }, { item: 'Razz Berry', qty: 15 },
       { item: 'Max Revive', qty: 10 }, { item: 'Incubator', qty: 1 }] },
   { level: 63, xp: 4050000, totalXp: 45453000, tasks: null, cosmetic: null, verified: true,
-    rewards: [{ item: 'Gift-holding space', qty: 5 }, { item: 'Max Particles', qty: 10 },
+    rewards: [{ item: 'Gift-holding space', qty: 5 }, { item: 'Max Potion', qty: 10 },
       { item: 'Ultra Ball', qty: 10 }, { item: 'Pinap Berry', qty: 3 }] },
   { level: 64, xp: 4400000, totalXp: 49853000, tasks: null, cosmetic: null, verified: true,
     rewards: [{ item: 'Incense', qty: 1 }, { item: 'Max Revive', qty: 5 },
       { item: 'Ultra Ball', qty: 10 }, { item: 'Nanab Berry', qty: 3 }] },
   { level: 65, xp: 4750000, totalXp: 54603000, tasks: null, cosmetic: 'Jacket (Level 65)', verified: true,
     rewards: [{ item: 'Item Storage', qty: 50 }, { item: 'Star Piece', qty: 3 },
-      { item: 'Lure Module', qty: 3 }, { item: 'Super Incubator', qty: 3 },
-      { item: 'Max Revive', qty: 10 }, { item: 'Max Particles', qty: 20 },
+      { item: 'Lure Module', qty: 3 }, { item: 'Incubator', qty: 3 },
+      { item: 'Max Revive', qty: 10 }, { item: 'Max Potion', qty: 20 },
       { item: 'Ultra Ball', qty: 15 }, { item: 'Razz Berry', qty: 3 }] },
   { level: 66, xp: 5250000, totalXp: 59853000, tasks: null, cosmetic: null,
     rewards: [{ item: 'Ultra Ball', qty: 20 }, { item: 'Pinap Berry', qty: 15 },
@@ -253,7 +273,7 @@ const LEVELS = [
   { level: 70, xp: 7250000, totalXp: 85853000, tasks: null, cosmetic: null, verified: true,
     rewards: [{ item: 'Master Ball', qty: 1 }, { item: 'Item Storage', qty: 75 },
       { item: 'Lucky Egg', qty: 6 }, { item: 'Incense', qty: 6 }, { item: 'Super Incubator', qty: 3 },
-      { item: 'Max Revive', qty: 10 }, { item: 'Max Particles', qty: 20 },
+      { item: 'Max Revive', qty: 10 }, { item: 'Max Potion', qty: 20 },
       { item: 'Ultra Ball', qty: 30 }, { item: 'Pinap Berry', qty: '?' }],
     perks: ['Lucky Friend Chance Increase — increased likelihood of becoming Lucky Friends with a Best Friend'],
   },
@@ -265,7 +285,7 @@ const LEVELS = [
       'Catch 100 Pokémon in a single day',
     ],
     rewards: [{ item: 'Rare Candy XL', qty: 1 }, { item: 'Premium Raid Pass', qty: 1 },
-      { item: 'Max Particles', qty: 20 }, { item: 'Ultra Ball', qty: 30 },
+      { item: 'Max Potion', qty: 20 }, { item: 'Ultra Ball', qty: 30 },
       { item: 'Nanab Berry', qty: 25 }],
   },
   { level: 72, xp: 8750000, totalXp: 102603000, cosmetic: null,

@@ -466,28 +466,54 @@ old amber jar the live game no longer shows; a second, more actively-maintained 
 Max Particles under those exact file names. So: icons for items that appeared in a real
 screenshot are cropped from that screenshot; icons for items that never appeared in one come
 from dittobase.com, chosen because its art style visually matches the screenshot-confirmed set
-rather than the stale ones. Everything else falls back to the emoji in `ICONS`, including every
-avatar cosmetic (not an inventory item) and Pokémon Storage (no icon this site could confirm).
-All icons are downloaded once into `web/icons/`, not hotlinked live, same reasoning as every
-other sprite on this site.
+rather than the stale ones; Pokémon Storage is the one single-source exception (PokeMiners only
+— dittobase has no entry for it at all). Everything else falls back to the emoji in `ICONS`,
+now just the avatar cosmetics (no inventory item is left unconfirmed). All icons are downloaded
+once into `web/icons/`, not hotlinked live, same reasoning as every other sprite on this site.
 
 **A screenshot crop being first-party does not make the identification of *which item it is*
-first-party too — this shipped wrong once already.** A gold multi-pointed star cropped from
-the level 70 screen was labelled Star Piece from familiarity, not by checking it against
+first-party too — this shipped wrong TWICE, back to back.** A gold multi-pointed star cropped
+from the level 70 screen was labelled Star Piece from familiarity, not by checking it against
 anything. It is **Max Revive** — only caught when that crop was placed next to dittobase.com's
 unrelated, already-downloaded Max Revive reference and the two turned out identical. The real
 Star Piece is the purple/blue crystal shape from the level 65 screen, which two unrelated
 catalogs (PokeMiners/pogo_assets, dittobase.com) had named correctly the whole time — this
-site's own confident guess was the thing that was wrong, not the sources it doubted. Every
-item in the verified levels was re-checked against a reference after this was found; one
-genuine unresolved case surfaced and is marked as such rather than guessed again: **Max
-Particles**' screenshot crop (a blue boxy device) matches neither dittobase's nor PokeMiners'
-icon for that name, and those two sources do not match each other either — Max Particles has
-no entry in the game's own numbered `Item` enum at all (it is a Max Battle currency, not a bag
-item), so no catalog here can be treated as authoritative for it. Rather than pick one anyway,
-the label stays as a disclosed judgement call: `.lvitem-unresolved` in `styles.css` gives that
-one tile a dashed border and an italic "(?)" on its label, and `UNRESOLVED_NAME` in `levels.js`
-is where to add the next one if it's ever found, rather than silently living with a guess.
+site's own confident guess was the thing that was wrong, not the sources it doubted.
+
+Fixing that shipped a second mistake immediately behind it: the blue boxy flask cropped from
+levels 63, 65, 70 and 71 was labelled **Max Particles** on a "looks techy/sci-fi" read, and
+written up as "matches neither catalog" — a claim that implies a side-by-side was done, when it
+hadn't been. Placed next to this file's own already-downloaded `icons/max-potion.png`, the crop
+is pixel-identical: same faceted blue container, same white dispenser cap with the blue accent
+dot, same sparkle-filled blue liquid. It is **Max Potion**, confirmed independently at all four
+levels — the "20 Max Particles" and "a Star Piece" this file used to say level 70's screen had
+are both wrong for the same reason laid out above, in the same screenshot. What fan sites had
+been claiming for level 70 (a Max Revive, a Max Potion) was right all along; this site's own two
+icon mistakes were what made it look like the screenshot disagreed with them. The real Max
+Particles item — a Max Battle currency with no numbered `Item` enum entry, so no catalog here
+can be treated as authoritative for it the way the enum backs Star Piece — turned out to be a
+purple energy canister with a green indicator cap, which dittobase's `max-particle-pack.png`
+and PokeMiners' `mp_pack.png` independently agree on (and which looks nothing like the blue
+flask). It never appears in any of the six screenshots; level 75's unverified "800 Max
+Particles" is the only place the name survives, now carrying that cross-referenced icon instead
+of the debunked screenshot crop. A third, smaller find from the same re-check: level 65's own
+qty-3 "Super Incubator" is actually plain Incubator (the clear jar with a tan egg visible at its
+base) — not the purple-glow capsule both catalogs draw for Super Incubator, which is what level
+70's own Super Incubator slot correctly shows. All three are fixed in `level-data.js` and
+`levels.js`; `UNRESOLVED_NAME` is empty again, not because every icon here is now
+screenshot-confirmed, but because every remaining unconfirmed one (Max Particles' real art,
+Pokémon Storage) at least has an identified, examined source behind it rather than a guess.
+
+**Direct image comparison catches identification mistakes; it does not catch cropping ones,
+and this file had five of those too.** Pinap Berry, Razz Berry, Gift-holding space, Rare Candy
+XL and the Shoes cosmetic were all cropped with a box sized or placed a little too generously,
+so each carried a visible light-blue halo (the game screen's own background bleeding past the
+circular mask) and, for two of them, a fragment of the on-screen "×3"/"↑5" label baked into the
+bottom edge — exactly the defect the owner flagged ("why is there still cropped image"). Fixed
+by re-cropping tighter (Shoes, which has no outside catalog to fall back on) or by swapping in
+dittobase's clean version of the same shape for the other four, each re-verified against the
+original screenshot crop before being trusted as equivalent rather than assumed so because the
+name matched.
 
 **`web/level-data.js` is hand-written, not generated, and that is deliberate.** Unlike the
 Mega/Dynamax/Evolutions data files there is no wiki `action=raw` endpoint to parse
@@ -499,9 +525,11 @@ scraper would have nothing to fetch.
 other did not catch it.** The XP-per-level figures held up under cross-checking (one source's
 deltas sum to match two other sources' cumulative totals at every multiple of 5, and the
 live game's own progress bar at level 64 — `1,553,292 / 4,400,000` — matches this file's
-number exactly). The reward *items* did not: the owner's own level 70 screen has a Master
-Ball, a Star Piece and 20 Max Particles that no fan site mentioned, and is missing the Max
-Potion/Max Revive every fan site claimed it has. A `verified: true` flag marks the levels
+number exactly). The reward *items* did not: the owner's own level 70 screen has a Master Ball
+that no fan site mentioned — the Max Revive and the 20 Max Potion fan sites already claimed it
+has turned out to be really there too, just hidden for a while behind this site's own two icon
+misreads of that exact screenshot (see earlier in this section for both). A `verified: true`
+flag marks the levels
 (63, 64, 65, 67, 70, 71) whose `rewards`/`cosmetic`/`perks` were read directly off a real game
 screen instead — rendered as a green **✓ Verified** badge (`.lvverified` in `styles.css`) so
 the distinction is visible on the page, not just in a code comment. Every level without the

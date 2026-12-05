@@ -29,34 +29,65 @@
  *
  * A screenshot crop being first-party does NOT make the identification of *which item it is*
  * first-party too — that still has to be checked against a reference, and this file shipped
- * once already with that check skipped: a gold multi-pointed star cropped from the level 70
- * screen was labelled Star Piece from familiarity rather than compared to anything. It is Max
- * Revive — caught only when its crop was placed next to dittobase.com's (unrelated, pre-
- * downloaded) Max Revive reference and the two turned out identical. Star Piece is the actual
- * purple/blue crystal shape from the level 65 screen, independently named by two unrelated
- * catalogs (PokeMiners/pogo_assets, dittobase.com) who agree with each other on it and with
- * nothing else here that disagrees. Confirmed-by-cross-reference now: Master Ball, Item
- * Storage, Lucky Egg, Incense, Super Incubator, Star Piece, Max Revive, Ultra Ball,
+ * TWICE already with that check skipped or half-done:
+ *
+ * 1. A gold multi-pointed star cropped from the level 70 screen was labelled Star Piece from
+ *    familiarity rather than compared to anything. It is Max Revive — caught only when its crop
+ *    was placed next to dittobase.com's (unrelated, pre-downloaded) Max Revive reference and
+ *    the two turned out identical. Star Piece is the actual purple/blue crystal shape from the
+ *    level 65 screen, independently named by two unrelated catalogs (PokeMiners/pogo_assets,
+ *    dittobase.com) who agree with each other on it and with nothing else here that disagrees.
+ * 2. Immediately after fixing (1), the blue boxy flask cropped from levels 63/65/70/71 was
+ *    labelled Max Particles on a "looks techy" guess — and the comparison that guess implied
+ *    had happened (checked against both catalogs, matched neither) was never actually run. Put
+ *    next to this file's OWN already-downloaded `icons/max-potion.png`, it is pixel-identical:
+ *    same faceted blue container, same white dispenser cap with the blue accent dot, same
+ *    sparkle-filled blue liquid. It is Max Potion, confirmed independently at all four levels.
+ *    The real Max Particles — a Max Battle currency with no numbered `Item` enum entry, so no
+ *    catalog here can be authoritative for it the way the enum backs Star Piece — is a purple
+ *    energy canister with a green indicator cap, which dittobase's `max-particle-pack.png` and
+ *    PokeMiners' `mp_pack.png` agree on independently of each other and of the blue flask. It
+ *    never appeared in a screenshot (the one level that names it, 75, is unverified fan-site
+ *    data — see level-data.js), so its icon here is CROSS-REFERENCED confidence, not
+ *    screenshot-confirmed, same tier as the dittobase-only items below.
+ *
+ * Both mistakes share one cause: concluding a match or non-match without ever opening the two
+ * images side by side. Confirmed-by-cross-reference now: Master Ball, Item Storage, Lucky Egg,
+ * Incense, Incubator, Super Incubator, Star Piece, Max Revive, Max Potion, Ultra Ball,
  * Gift-holding space, Pinap Berry, Postcard Storage, Nanab Berry, Razz Berry, Shoes, Rare
- * Candy XL, Premium Raid Pass, Lure Module. **Max Particles is not**: the screenshot crop (a
- * blue boxy device) matches neither dittobase's nor PokeMiners' icon for that name, and those
- * two do not match each other either — Max Particles has no numbered entry in the `Item` enum
- * at all (it is a Max Battle currency, not a bag item), so no catalog here can be trusted to
- * be authoritative for it the way the enum backs Star Piece. The label is a judgement call
- * (it fits the Max Battle reward pattern thematically), not a confirmed identification —
- * genuinely unresolved rather than silently guessed, which is the whole point of writing this
- * down instead of moving on.
+ * Candy XL, Premium Raid Pass, Lure Module. One further find while re-checking all of these:
+ * level 65's own qty-3 "Super Incubator" slot is actually plain Incubator (the clear jar with a
+ * tan egg visible at its base, matching `icons/incubator.png`) — not the purple-glow capsule
+ * both catalogs draw for Super Incubator, which is what level 70's own Super Incubator slot
+ * correctly shows. Fixed in level-data.js, not here — this file only maps names to art.
+ *
+ * Several screenshot crops also had a real crop-quality defect distinct from a naming one: Pinap
+ * Berry, Razz Berry, Gift-holding space, Rare Candy XL and the Shoes cosmetic each showed a
+ * visible light-blue halo ring (page background bleeding past the circular mask) and, in Pinap
+ * Berry's and Gift-holding space's case, a fragment of the on-screen "×3"/"↑5" label baked into
+ * the bottom edge. Re-cropped (Shoes, which has no outside catalog to fall back on) or replaced
+ * with dittobase's clean equivalent of the same already-confirmed shape (the other four) —
+ * re-verified against the screenshot shape first, not swapped in just because the name matched.
  *
  * CROSS-REFERENCED (good confidence, no matching screenshot) — from dittobase.com's item
  * catalog, whose art style matches the screenshot-confirmed set (a coherent "faceted gem/
  * crystal" redesign) rather than the older flat-cartoon style the stale files above used.
  * Used only for items that never appeared in a screenshot at all: Poké Ball, Great Ball,
- * Potion, Super Potion, Hyper Potion, Max Potion, Revive, Golden Razz Berry, Elite Fast TM,
- * Elite Charged TM, Fast TM, Max Mushroom, basic Incubator.
+ * Potion, Super Potion, Hyper Potion, Revive, Golden Razz Berry, Elite Fast TM,
+ * Elite Charged TM, Fast TM, Max Mushroom, Max Particles.
+ *
+ * SINGLE-SOURCE (PokeMiners only, no dittobase entry exists for it at all) — Pokémon Storage.
+ * Its asset is a sci-fi scanner device with a Pokémon silhouette on-screen, a different design
+ * language from Item Storage's backpack and Postcard Storage's card stack — but that is the
+ * Pokédex/PC-terminal visual the mainline games have used for "more Pokémon storage" for
+ * decades, not a mismatched leftover, and the PokeMiners filename
+ * (`pokemonstorageupgrade.1.png`) names this exact item rather than being inferred from a
+ * numeric ID. Judged on those merits, not on a prior session's unexamined "inconsistent" verdict
+ * — which is what had this item showing a 📦 emoji instead.
  *
  * Nothing here is used merely because a filename or a numeric item ID matched — every one of
  * these was opened and visually compared before being saved. (That rule was written after it
- * was broken once; see Star Piece/Max Revive above.)
+ * was broken once, then broken again immediately after; see above.)
  */
 const ICON_IMG = {
   'Poké Ball': 'icons/poke-ball.png', 'Great Ball': 'icons/great-ball.png',
@@ -75,13 +106,13 @@ const ICON_IMG = {
   'Elite Fast TM': 'icons/elite-fast-tm.png', 'Elite Charged TM': 'icons/elite-charged-tm.png',
   'Fast TM': 'icons/fast-tm.png', 'Max Mushroom': 'icons/max-mushroom.png',
   'Shoes': 'icons/shoes.png', 'Jacket (Level 65)': 'icons/jacket-l65.png',
+  'Pokémon Storage': 'icons/pokemon-storage.png',
 };
 
-/** Emoji fallback — only Pokémon Storage (no confirmed icon found) and the avatar cosmetics
- * this repo could not verify art for. An unmapped name falls back further, to a generic gift
- * box, rather than failing. */
+/** Emoji fallback — only the avatar cosmetics this repo could not verify art for (no community
+ * catalog exists for any of them). An unmapped name falls back further, to a generic gift box,
+ * rather than failing. */
 const ICONS = {
-  'Pokémon Storage': '📦',
   'Shades': '🕶️', 'Pants': '👖', 'Pose': '🕺',
   'Hairstyle (Short) and Hairstyle (Long)': '💇', 'Jacket': '🧥',
 };
@@ -96,10 +127,14 @@ function iconContent(name) {
 /** One reward tile: a big icon, a "+N" badge overlapping its corner, and the item name below
  * — the badge alone is ambiguous (is +3 three potions or three of something else?), so the
  * label stays even though it makes the tile bigger. */
-/** Items whose name is this site's best inference, not a confirmed identification — see the
- * ICON_IMG header comment for why Max Particles specifically could not be cross-referenced.
- * Surfaced on the tile itself (not just in a code comment) so the uncertainty isn't silent. */
-const UNRESOLVED_NAME = new Set(['Max Particles']);
+/** Items whose name is this site's best inference, not a confirmed identification. Empty for
+ * now — Max Particles held this spot until its screenshot crop turned out to be Max Potion
+ * (see the ICON_IMG header comment); the genuine Max Particles item has a cross-referenced
+ * icon with reasonable confidence (two independent catalogs agree), so it doesn't need the flag
+ * either. Kept as the mechanism to reach for the next time an icon can't be confirmed, rather
+ * than guessing silently: `.lvitem-unresolved` in styles.css + the "(?)" below still work the
+ * moment a name is added here again. */
+const UNRESOLVED_NAME = new Set();
 
 function rewardTile(r) {
   const unresolved = UNRESOLVED_NAME.has(r.item);
