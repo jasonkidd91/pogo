@@ -138,10 +138,12 @@ date in the header — preserve that convention for new event data.
 Plain scripts, no modules or bundler. **Load order matters**: `ui.js` → `store.js` →
 `auth.js` → `promos.js` → `promo-data.js` → data file → page script. The middle two are loaded
 on **every** page, not just `promo-codes.html` — `buildNav()`'s "unseen promo code" nudge needs
-them everywhere. The events page adds `remind.js` after those; no other page loads it. It
-also loads `max-data.js` (read-only, to resolve a Max Battle card's Counters link against the
-same `hub` field `dynamax.html` uses — see "The events page is live data" below) before
-`events-data.js`, then adds `official-events.js` after `events-data.js`.
+them everywhere. The events page adds `remind.js` after those. It also loads `max-data.js`
+(read-only, to resolve a Max Battle card's Counters link against the same `hub` field
+`dynamax.html` uses — see "The events page is live data" below) before `events-data.js`, then
+adds `official-events.js` after `events-data.js`. `mega-finale.html` and `evolutions.html`
+load `remind.js` too, after `promo-data.js` and before their own data file — see "A tracker
+outlives its event" and "Special evolutions" below. No other page loads it.
 
 - **`ui.js` is the design system, and everything visible goes through it.** One `el()`
   primitive, one `UI.monCard` used by all three Pokémon lists, one `UI.sectionHead`, one
@@ -391,6 +393,30 @@ that keeps the roster accurate without a Bulbapedia scrape — including the one
 surprising finding, that most Game Master species carry a literal duplicate
 `pokemonSettings` entry with the same `evolutionBranch`, which `gamemaster.species()` already
 collapses.
+
+**Three things on this page are computed client-side, at render time, rather than baked into
+`evolution-data.js` by the generator — because they are only true "now", not at last week's
+regenerate:**
+
+- **A real-world "Next full moon" date on Ursaring's card**, from a mean-synodic-month
+  formula (STABLE astronomy, the same category as the site's CP/DPS math) — deliberately
+  date-only, never a time, because the true full moon can land hours off that estimate and
+  Pokémon GO's own eligibility window reportedly depends on moonrise/moonset at the player's
+  location on top of that. A precise countdown would be a confidently wrong one.
+- **A Remind me button, Ursaring's card only** — the one genuine exception to "reminders are
+  not on the collection pages" (see the `event-reminders` skill), because it is the one card
+  on any collection page with any time at all to be reminded about. It reuses
+  `Remind.buttonState`/`Remind.toggle` exactly as `events.js`/`app.js` do, scheduled against
+  8pm local on the estimated date — not a claim that the window opens then, just a defensible
+  single instant to hang ntfy's day-before/15-minute/start-of triple on. The honesty caveat
+  rides in the reminder's own name/note text ("approx.", "exact timing varies by your
+  location") rather than in a separate control, since `remind.js` owns the wording template.
+- **The "active right now" card pulse.** Any Day/Night-conditioned card (not Full Moon, not
+  Upside-Down, not Dusk — those aren't a simple clock-half split) gets a slow border pulse
+  when it matches the device's **clock**, a deliberate 6am–6pm approximation of Pokémon GO's
+  own real-sunrise/sunset day-night cycle, stated as such in the card's tooltip. Never applied
+  to an already-caught card — the pulse means "you could evolve this right now", not "this
+  condition exists". Respects `prefers-reduced-motion`.
 
 ### Free tier is the budget
 

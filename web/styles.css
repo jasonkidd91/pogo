@@ -41,6 +41,8 @@
  *   .tag-new / .tag-attack / .tag-weather / .tag-role      10px      card badges
  *   .tag-cond                                              10px      evolutions.html condition badges
  *   .queuebtn                                              10px      evolutions.html "planning to evolve next" toggle
+ *   .remindbtn                                             10px      evolutions.html Remind me (Ursaluna only)
+ *   .card.time-active                                                evolutions.html "matches your clock right now" pulse
  *   .etype / .gtag / .ctag                                 events page labels
  *
  * Add a component here only together with the function in ui.js that renders it.
@@ -229,6 +231,20 @@ button.time.on.armed { color: var(--e200); border-color: var(--e200); border-sty
 .card.caught .name, .card.caught .meta { opacity: .5; }
 .card.caught .name { text-decoration: line-through; }
 
+/* evolutions.html: a Day/Night condition that matches the device's clock right now (never
+   set on a caught card — see cardFor()). A slow border/shadow pulse, not an opacity flash:
+   WCAG's "no more than three flashes a second" is about seizure risk, and this is nowhere
+   near that threshold, but there's no reason to get close when a slow glow reads just as
+   clearly as "active now". Respects prefers-reduced-motion below. */
+.card.time-active { border-color: var(--accent); animation: time-pulse 2.4s ease-in-out infinite; }
+@keyframes time-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(91,140,255,.35); }
+  50% { box-shadow: 0 0 0 5px rgba(91,140,255,0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card.time-active { animation: none; box-shadow: 0 0 0 2px rgba(91,140,255,.45); }
+}
+
 .card img {
   width: 62px; height: 62px; flex: 0 0 62px;
   object-fit: contain; image-rendering: auto;
@@ -407,6 +423,19 @@ footer .srcs { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; }
   background: transparent; color: var(--e200); border: 1px solid rgba(251,191,36,.45);
 }
 .queuebtn.active { background: var(--e200); color: #0b1020; border-color: var(--e200); }
+
+/* evolutions.html's Remind me badge, Ursaluna only — same button reset as .queuebtn, but
+   .on/.armed track the exact colour meaning .elink.on/.elink.on.armed already use on the
+   events page (green solid = scheduled, amber dashed = still only armed), so the two states
+   read the same way on both pages even though the shapes differ. */
+.remindbtn {
+  font: inherit; font-size: var(--fs-pill); font-weight: 700; letter-spacing: .03em;
+  padding: 2px 6px; border-radius: var(--r-xs); cursor: pointer;
+  background: transparent; color: var(--muted); border: 1px solid var(--border-bright);
+}
+.remindbtn[disabled] { opacity: .5; cursor: default; }
+.remindbtn.on { color: var(--done); border-color: var(--done); font-weight: 700; }
+.remindbtn.on.armed { color: var(--e200); border-color: var(--e200); border-style: dashed; }
 
 /* Raid class pill. Colour tracks the star rating, so the ladder is readable at a glance. */
 .raid {

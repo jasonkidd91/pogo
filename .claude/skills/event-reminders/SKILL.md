@@ -182,11 +182,15 @@ at the top of `events.js`.
 |---|---|---|
 | `index.html` | a button in each upcoming event's link row | that event starting |
 | `mega-finale.html` | the habitat **time pill**, when that window is still ahead | that habitat window opening |
+| `evolutions.html` | a small badge on **Ursaluna's card only** | an estimated full-moon evening |
 | `notifications.html` | no arming here — the setup, and a **Cancel** per reminder | — |
 
 The Mega Finale pills carry the habitat's Pokémon into the notification (`note` on
 `Remind.set`). A push is read on a lock screen, away from the page, and "Jungle habitat" on
-its own is not something you can act on.
+its own is not something you can act on. Ursaluna's reminder carries the same honesty the
+page's "Next full moon" hint does: its `name`/`note` say "approx." and "exact timing varies by
+your location" because the target it is scheduled against is a mean-synodic-month estimate at
+8pm local, not an announced window — see "Special evolutions" in CLAUDE.md.
 
 ## A tracker outlives its event
 
@@ -208,9 +212,14 @@ than sit there looking like a list you could still go and complete. `app.js` der
   all until someone presses Remind me — then `UI.flash()` points at it.
 - **Live events get no button.** A reminder for something already running is nothing to act
   on.
-- **Reminders are not on the collection pages.** `megas.html` and `dynamax.html` list species,
-  not scheduled things — there is no time to be reminded about. `remind.js` loads on
-  `index.html` and `mega-finale.html` only.
+- **Reminders are not on the collection pages, with one deliberate exception.** `megas.html`
+  and `dynamax.html` list species, not scheduled things — there is no time to be reminded
+  about, and `remind.js` does not load there. `evolutions.html` is different: Ursaring's
+  full-moon condition is the one card on a collection page that genuinely has an (approximate)
+  time, so it alone gets a Remind badge. Do not generalise this into a reminder on every
+  time-conditioned card — Day/Night conditions recur every single day and would make "Remind
+  me" meaningless noise; Full Moon is the one condition on that whole page rare enough to be
+  worth an actual push.
 - **A finished event's reminder is pruned** by `reconcile()` after a day, or the account
   document grows forever.
 

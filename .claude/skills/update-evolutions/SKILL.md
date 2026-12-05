@@ -111,6 +111,16 @@ new irregular name shows up — most species need no entry at all.
 temporary 1 km buddy requirement) — those are LIVE and rotate; this page shows the
 *permanent* requirement only. **Zygarde's form changes** — see "self-evolutions" above.
 
+## Three things the PAGE computes that the generator never does
+
+`evolutions.html`'s own script, not this generator, computes: the "Next full moon" date on
+Ursaring's card (a mean-synodic-month formula, recomputed on every page load — baking a date
+into `evolution-data.js` would go stale within days); the Remind me badge on that same card,
+the one deliberate exception to "reminders aren't on collection pages" (see the
+`event-reminders` skill); and the "active right now" pulse on any Day/Night card that matches
+the device's clock. None of these are game data, so none of them belong in this generator or
+in `evolution-data.js` — see "Special evolutions" in CLAUDE.md for the full reasoning.
+
 ## Verify
 
 ```bash

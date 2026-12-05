@@ -25,6 +25,11 @@
 
   <div class="summary"></div>
 
+  <!-- Filled by Remind.panel() — hidden unless Ursaluna's Remind button has been pressed
+       (or it's already set). This page has its own sign-in gate, so unlike index.html the
+       panel never needs to do the asking itself — same reasoning as mega-finale.html. -->
+  <div id="reminders" class="remindbox" hidden></div>
+
   <main id="list"></main>
 
   <footer>
@@ -57,6 +62,7 @@
 <script src="auth.js"></script>
 <script src="promos.js"></script>
 <script src="promo-data.js"></script>
+<script src="remind.js"></script>
 <script src="evolution-data.js"></script>
 <script>
 UI.summary('.summary', {
@@ -131,11 +137,11 @@ function queueBadge(e) {
  * formula like the site's CP/DPS math, NOT a scraped or Niantic-announced date, so it is
  * computed here at render time rather than baked into evolution-data.js by the generator.
  *
- * Deliberately date-only, not time-of-day: the true full moon can land several hours off a
- * mean-cycle estimate like this one, and Pokemon GO's own in-game eligibility window is
- * reported to depend on moonrise/moonset at the player's own location on top of that — so a
- * precise countdown here would be a confidently wrong one. This is a "mark your calendar"
- * hint, not a reminder trigger, and deliberately isn't wired into Remind.
+ * The DATE shown on the card is deliberately bare — no time of day — because the true full
+ * moon can land several hours off a mean-cycle estimate like this one, and Pokemon GO's own
+ * in-game eligibility window is reported to depend on moonrise/moonset at the player's own
+ * location on top of that. `fullMoonEvening()` below still has to pick a concrete instant to
+ * schedule a reminder against; see its own comment for how it stays honest about that.
  */
 function nextFullMoon(from = new Date()) {
   const SYNODIC_DAYS = 29.530588853;
@@ -146,6 +152,23 @@ function nextFullMoon(from = new Date()) {
   return new Date(from.getTime() + daysToFull * 86400000);
 }
 
+/**
+ * A full moon is only visible at night, so 8pm LOCAL on the estimated date is a defensible
+ * single instant to hang a reminder on — not a claim that the window opens at exactly 8pm.
+ * If that moment has already passed today (the page opened late on full moon night, or the
+ * mean-cycle estimate is already a little behind), nudge forward and recompute from two days
+ * out so the button always offers a genuinely future date rather than an already-missed one.
+ */
+function fullMoonEvening() {
+  const fm = nextFullMoon();
+  let evening = new Date(fm.getFullYear(), fm.getMonth(), fm.getDate(), 20, 0, 0);
+  if (evening.getTime() <= Date.now()) {
+    const later = nextFullMoon(new Date(fm.getTime() + 2 * 86400000));
+    evening = new Date(later.getFullYear(), later.getMonth(), later.getDate(), 20, 0, 0);
+  }
+  return evening;
+}
+
 function fullMoonBadge(e) {
   if (!e.conditions.includes('Full Moon event')) return null;
   const date = nextFullMoon().toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
@@ -154,9 +177,72 @@ function fullMoonBadge(e) {
     "moonrise/moonset, not just the calendar date.");
 }
 
+/**
+ * Remind me, only for Ursaring -> Ursaluna — the one card on this page with any time at all
+ * to be reminded about. Same buttonState/toggle API events.js's remindButton() uses; the
+ * honesty caveat rides along in the reminder's own name/note text (every ntfy message
+ * includes it) rather than in a separate control, since remind.js owns the wording template
+ * and this page shouldn't fork it for one card.
+ */
+function remindBadge(e) {
+  if (!e.conditions.includes('Full Moon event')) return null;
+  const target = fullMoonEvening();
+  if (target.getTime() - Date.now() <= Remind.LEAD_MS) return null;  // too close to act on
+  const st = Remind.buttonState(e.key);
+  const btn = UI.el('button', {
+    class: 'remindbtn' + (st.on ? ' on' : '') + (st.state === 'armed' ? ' armed' : ''),
+    type: 'button',
+    disabled: st.busy,
+    'aria-pressed': String(st.on),
+    text: (st.on ? '✓ ' : '') + st.label,
+    title: st.title,
+    on: { click: async (ev) => {
+      ev.stopPropagation();
+      btn.disabled = true;
+      await Remind.toggle({
+        id: e.key, name: "Ursaring's full moon (approx.)", start: target.toISOString(),
+        label: 'Approx.',
+        note: "Exact timing varies by your location — check Ursaring's evolve button.",
+      });
+      render();
+    } },
+  });
+  return btn;
+}
+
 function badgesFor(e) {
-  return [queueBadge(e), fullMoonBadge(e),
+  return [queueBadge(e), fullMoonBadge(e), remindBadge(e),
     ...e.conditions.map((text) => UI.tag('tag-cond', text, text))].filter(Boolean);
+}
+
+/** The current local hour bucket, for the "flash the cards I could act on right now" hint
+ * below — a deliberate clock-based approximation (06:00-18:00 = day), not real sunrise/
+ * sunset. Pokemon GO's own day/night follows the latter, same caveat as the full-moon date. */
+function isLocalDaytime(d = new Date()) {
+  const h = d.getHours();
+  return h >= 6 && h < 18;
+}
+
+/** Does this entry's time-of-day condition match right now, on this device's clock? Only
+ * Day/Night are checked — Dusk and Full Moon aren't a simple "which half of the day" split,
+ * so they're left out rather than guessed at. */
+function isTimeActive(e) {
+  const day = isLocalDaytime();
+  return (day && e.conditions.includes('By day')) || (!day && e.conditions.includes('By night'));
+}
+
+/** Every card on this page goes through here, so the "active right now" highlight — and any
+ * future per-card DOM tweak — only has one call site to update. */
+function cardFor(e) {
+  const card = UI.monCard(e, { badges: badgesFor(e), sub: 'Evolves from ' + e.from });
+  // Already caught: nothing left to act on, so no flash — the highlight means "you could
+  // evolve this right now", not "this condition exists".
+  if (isTimeActive(e) && !Store.has(e.key)) {
+    card.classList.add('time-active');
+    card.title = 'This condition is active right now on your device’s clock ' +
+      '(approximate: Pokémon GO follows real sunrise/sunset, not a fixed 6am–18pm split).';
+  }
+  return card;
 }
 
 function render() {
@@ -173,8 +259,7 @@ function render() {
       title: 'Planning to evolve next',
       meta: `${planned.length} queued`,
     }));
-    list.appendChild(UI.grid('wide',
-      planned.map((e) => UI.monCard(e, { badges: badgesFor(e), sub: 'Evolves from ' + e.from }))));
+    list.appendChild(UI.grid('wide', planned.map(cardFor)));
   }
 
   for (const [key, title] of SECTIONS) {
@@ -187,8 +272,7 @@ function render() {
       meta: `${all.length} evolution${all.length > 1 ? 's' : ''}`,
       count: `${Store.count(all.map((e) => e.key))} / ${all.length} collected`,
     }));
-    list.appendChild(UI.grid('wide',
-      mons.map((e) => UI.monCard(e, { badges: badgesFor(e), sub: 'Evolves from ' + e.from }))));
+    list.appendChild(UI.grid('wide', mons.map(cardFor)));
   }
 
   if (!shown.length) list.appendChild(UI.empty('Nothing matches those filters.'));
@@ -201,10 +285,22 @@ function render() {
   UI.setBar(have, ROWS.length);
   document.getElementById('count-note').textContent =
     `${ROWS.length} special evolutions tracked.`;
+
+  // This page has its own sign-in gate, so the panel never needs to do the asking — same
+  // reasoning as mega-finale.html.
+  Remind.panel('#reminders', {
+    hint: 'Ursaring’s card gets a Remind me button once a full moon is close enough to act on.',
+  });
 }
 
 UI.setupControls({ onChange: render, prefix: 'evo:' });
 render();
+Remind.reconcile();
+
+// Flashing is clock-driven, not event-driven: nothing on the page changes to trigger a
+// re-render as the day/night boundary passes while this tab is left open. Five minutes is
+// frequent enough that the highlight never feels stale, and rare enough to be free.
+setInterval(render, 5 * 60 * 1000);
 </script>
 </body>
 </html>
