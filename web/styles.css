@@ -1196,6 +1196,12 @@ a.rname:hover { color: var(--accent); }
   padding: 2px 5px; border-radius: var(--r-pill); font-variant-numeric: tabular-nums;
 }
 .lvitem-badge.new { background: var(--super); padding: 2px 6px; }
+
+/* A reward whose name is this site's best inference, not a cross-referenced identification
+   (currently only Max Particles — see ICON_IMG's header comment in levels.js for why). A
+   dashed border rather than a colour change: this isn't a warning, just an honest "unsure". */
+.lvitem-unresolved .lvitem-icon { border-style: dashed; border-color: var(--border-bright); }
+.lvitem-unresolved .lvitem-label { font-style: italic; }
 .lvitem-label { font-size: 10px; color: var(--muted); line-height: 1.25; }
 
 .lvperk { font-size: var(--fs-ui); color: var(--muted); }

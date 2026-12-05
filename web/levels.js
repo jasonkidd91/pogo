@@ -19,26 +19,44 @@
  * Real item art, downloaded once into web/icons/ rather than hotlinked live from a third
  * party on every page view. Two different trust levels, and the split matters:
  *
- * SCREENSHOT-VERIFIED (highest trust) — cropped directly from the trainer's own live game
- * screen (the level 63/64/65/67/70/71 reward trays), because every third-party source tried
- * here turned out to carry at least one stale icon: a well-known community asset dump
- * (ZeChrales/PogoAssets) rendered Incense as an old amber honey-jar the live game no longer
- * uses; a second, more actively-maintained one (PokeMiners/pogo_assets) got Ultra Ball and
- * several others right but still had a stale Star Piece and Max Particles under those exact
- * file names. A first-party screenshot cannot be stale. These: Master Ball, Item Storage,
- * Lucky Egg, Incense, Super Incubator, Star Piece, Max Particles, Ultra Ball, Gift-holding
- * space, Pinap Berry, Postcard Storage, Nanab Berry, a Level 65 cosmetic, Razz Berry, Shoes,
- * Rare Candy XL, Premium Raid Pass, Lure Module.
+ * SCREENSHOT-CROPPED (highest trust for WHERE the icon came from) — cropped directly from the
+ * trainer's own live game screen (the level 63/64/65/67/70/71 reward trays), because every
+ * third-party source tried here turned out to carry at least one stale icon: a well-known
+ * community asset dump (ZeChrales/PogoAssets) rendered Incense as an old amber honey-jar the
+ * live game no longer uses; a second, more actively-maintained one (PokeMiners/pogo_assets)
+ * got Ultra Ball and several others right but still had a stale Max Revive and Max Particles
+ * under those exact file names.
  *
- * CROSS-REFERENCED (good confidence, not screenshot-checked) — from dittobase.com's item
- * catalog, whose art style matches the screenshot-verified set (a coherent "faceted gem/
+ * A screenshot crop being first-party does NOT make the identification of *which item it is*
+ * first-party too — that still has to be checked against a reference, and this file shipped
+ * once already with that check skipped: a gold multi-pointed star cropped from the level 70
+ * screen was labelled Star Piece from familiarity rather than compared to anything. It is Max
+ * Revive — caught only when its crop was placed next to dittobase.com's (unrelated, pre-
+ * downloaded) Max Revive reference and the two turned out identical. Star Piece is the actual
+ * purple/blue crystal shape from the level 65 screen, independently named by two unrelated
+ * catalogs (PokeMiners/pogo_assets, dittobase.com) who agree with each other on it and with
+ * nothing else here that disagrees. Confirmed-by-cross-reference now: Master Ball, Item
+ * Storage, Lucky Egg, Incense, Super Incubator, Star Piece, Max Revive, Ultra Ball,
+ * Gift-holding space, Pinap Berry, Postcard Storage, Nanab Berry, Razz Berry, Shoes, Rare
+ * Candy XL, Premium Raid Pass, Lure Module. **Max Particles is not**: the screenshot crop (a
+ * blue boxy device) matches neither dittobase's nor PokeMiners' icon for that name, and those
+ * two do not match each other either — Max Particles has no numbered entry in the `Item` enum
+ * at all (it is a Max Battle currency, not a bag item), so no catalog here can be trusted to
+ * be authoritative for it the way the enum backs Star Piece. The label is a judgement call
+ * (it fits the Max Battle reward pattern thematically), not a confirmed identification —
+ * genuinely unresolved rather than silently guessed, which is the whole point of writing this
+ * down instead of moving on.
+ *
+ * CROSS-REFERENCED (good confidence, no matching screenshot) — from dittobase.com's item
+ * catalog, whose art style matches the screenshot-confirmed set (a coherent "faceted gem/
  * crystal" redesign) rather than the older flat-cartoon style the stale files above used.
- * Used only for items that never appeared in a screenshot: Poké Ball, Great Ball, Potion,
- * Super Potion, Hyper Potion, Max Potion, Revive, Max Revive, Golden Razz Berry, Elite Fast
- * TM, Elite Charged TM, Fast TM, Max Mushroom, basic Incubator.
+ * Used only for items that never appeared in a screenshot at all: Poké Ball, Great Ball,
+ * Potion, Super Potion, Hyper Potion, Max Potion, Revive, Golden Razz Berry, Elite Fast TM,
+ * Elite Charged TM, Fast TM, Max Mushroom, basic Incubator.
  *
  * Nothing here is used merely because a filename or a numeric item ID matched — every one of
- * these was opened and visually compared before being saved.
+ * these was opened and visually compared before being saved. (That rule was written after it
+ * was broken once; see Star Piece/Max Revive above.)
  */
 const ICON_IMG = {
   'Poké Ball': 'icons/poke-ball.png', 'Great Ball': 'icons/great-ball.png',
@@ -78,12 +96,20 @@ function iconContent(name) {
 /** One reward tile: a big icon, a "+N" badge overlapping its corner, and the item name below
  * — the badge alone is ambiguous (is +3 three potions or three of something else?), so the
  * label stays even though it makes the tile bigger. */
+/** Items whose name is this site's best inference, not a confirmed identification — see the
+ * ICON_IMG header comment for why Max Particles specifically could not be cross-referenced.
+ * Surfaced on the tile itself (not just in a code comment) so the uncertainty isn't silent. */
+const UNRESOLVED_NAME = new Set(['Max Particles']);
+
 function rewardTile(r) {
-  return UI.el('div', { class: 'lvitem', title: `${r.qty.toLocaleString()} × ${r.item}` },
+  const unresolved = UNRESOLVED_NAME.has(r.item);
+  const title = `${r.qty.toLocaleString()} × ${r.item}`
+    + (unresolved ? ' (best inference — not cross-referenced against a confirmed source)' : '');
+  return UI.el('div', { class: 'lvitem' + (unresolved ? ' lvitem-unresolved' : ''), title },
     UI.el('div', { class: 'lvitem-icon' },
       iconContent(r.item),
       UI.el('span', { class: 'lvitem-badge', text: `+${r.qty.toLocaleString()}` })),
-    UI.el('div', { class: 'lvitem-label', text: r.item }));
+    UI.el('div', { class: 'lvitem-label' }, r.item, unresolved && ' (?)'));
 }
 
 /** The avatar cosmetic unlocked at this level — same tile shape as a reward, but a sparkle

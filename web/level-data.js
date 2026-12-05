@@ -12,9 +12,20 @@
  * were fine (three independent fan sites agreed, and the running total reproduces every
  * cumulative figure they report at every multiple of 5 — see `xp`/`totalXp` below), but the
  * ITEM lists were not: level 70's actual reward tray has a Master Ball, a Star Piece and 20
- * Max Particles, none of which any fan site mentioned, and is missing the Max Potion/Max
- * Revive every fan site claimed it has. Three fan sites agreeing with each other is not the
- * same as agreeing with the game — they likely share a common (stale) ancestor.
+ * Max Particles, none of which any fan site mentioned. Three fan sites agreeing with each
+ * other is not the same as agreeing with the game — they likely share a common (stale)
+ * ancestor.
+ *
+ * A second mistake rode in on top of the first and is worth recording so it isn't repeated:
+ * the first pass at reading these screenshots misidentified the gold multi-pointed star icon
+ * as Star Piece from familiarity rather than checking it, which is exactly the "guessing"
+ * this file exists to rule out. It is Max Revive — confirmed by placing the actual crop next
+ * to a reference image of Max Revive already sitting on disk and only then noticing they were
+ * the same icon. Star Piece is the separate purple/blue crystal shape, independently named by
+ * two unrelated catalog sites (PokeMiners/pogo_assets, dittobase.com) and present on the
+ * level 65 screenshot. The lesson: a screenshot crop being first-party does not make a
+ * confident guess about *which item it is* first-party too — that identification needs its
+ * own check against a reference, every time, not memory of what the item "looks like."
  *
  * `verified: true` on a level below means its `rewards`/`cosmetic`/`perks` were read directly
  * off the owner's own game screen (6 Dec 2026) — see the screenshots in that session. Every
@@ -220,18 +231,18 @@ const LEVELS = [
     rewards: [{ item: 'Gift-holding space', qty: 5 }, { item: 'Max Particles', qty: 10 },
       { item: 'Ultra Ball', qty: 10 }, { item: 'Pinap Berry', qty: 3 }] },
   { level: 64, xp: 4400000, totalXp: 49853000, tasks: null, cosmetic: null, verified: true,
-    rewards: [{ item: 'Incense', qty: 1 }, { item: 'Star Piece', qty: 5 },
+    rewards: [{ item: 'Incense', qty: 1 }, { item: 'Max Revive', qty: 5 },
       { item: 'Ultra Ball', qty: 10 }, { item: 'Nanab Berry', qty: 3 }] },
   { level: 65, xp: 4750000, totalXp: 54603000, tasks: null, cosmetic: 'Jacket (Level 65)', verified: true,
-    rewards: [{ item: 'Item Storage', qty: 50 }, { item: 'Unconfirmed item', qty: 3 },
+    rewards: [{ item: 'Item Storage', qty: 50 }, { item: 'Star Piece', qty: 3 },
       { item: 'Lure Module', qty: 3 }, { item: 'Super Incubator', qty: 3 },
-      { item: 'Star Piece', qty: 10 }, { item: 'Max Particles', qty: 20 },
+      { item: 'Max Revive', qty: 10 }, { item: 'Max Particles', qty: 20 },
       { item: 'Ultra Ball', qty: 15 }, { item: 'Razz Berry', qty: 3 }] },
   { level: 66, xp: 5250000, totalXp: 59853000, tasks: null, cosmetic: null,
     rewards: [{ item: 'Ultra Ball', qty: 20 }, { item: 'Pinap Berry', qty: 15 },
       { item: 'Max Potion', qty: 20 }, { item: 'Star Piece', qty: 1 }] },
   { level: 67, xp: 5750000, totalXp: 65603000, tasks: null, cosmetic: null, verified: true,
-    rewards: [{ item: 'Postcard Storage', qty: 50 }, { item: 'Star Piece', qty: 5 },
+    rewards: [{ item: 'Postcard Storage', qty: 50 }, { item: 'Max Revive', qty: 5 },
       { item: 'Ultra Ball', qty: 10 }, { item: 'Nanab Berry', qty: 3 }] },
   { level: 68, xp: 6250000, totalXp: 71853000, tasks: null, cosmetic: null,
     rewards: [{ item: 'Ultra Ball', qty: 20 }, { item: 'Razz Berry', qty: 15 },
@@ -242,7 +253,7 @@ const LEVELS = [
   { level: 70, xp: 7250000, totalXp: 85853000, tasks: null, cosmetic: null, verified: true,
     rewards: [{ item: 'Master Ball', qty: 1 }, { item: 'Item Storage', qty: 75 },
       { item: 'Lucky Egg', qty: 6 }, { item: 'Incense', qty: 6 }, { item: 'Super Incubator', qty: 3 },
-      { item: 'Star Piece', qty: 10 }, { item: 'Max Particles', qty: 20 },
+      { item: 'Max Revive', qty: 10 }, { item: 'Max Particles', qty: 20 },
       { item: 'Ultra Ball', qty: 30 }, { item: 'Pinap Berry', qty: '?' }],
     perks: ['Lucky Friend Chance Increase — increased likelihood of becoming Lucky Friends with a Best Friend'],
   },

@@ -462,16 +462,32 @@ screenshot had the count hidden behind on-screen UI.
 why.** Every third-party source tried here had at least one stale icon under a plausible-
 looking name: a well-known community asset dump (ZeChrales/PogoAssets) renders Incense as an
 old amber jar the live game no longer shows; a second, more actively-maintained one
-(PokeMiners/pogo_assets) gets most balls/potions right but still has a stale Star Piece and
-Max Particles under those exact file names; two independent catalog sites agreed with each
-other on a Star Piece icon that does not match what four separate screenshots show. Trusting a
-filename or a numeric item ID — even a verified one — was not enough. So: icons for items that
-appeared in a real screenshot are cropped from that screenshot; icons for items that never
-appeared in one come from dittobase.com, chosen because its art style visually matches the
-screenshot-confirmed set rather than the stale ones. Everything else falls back to the emoji
-in `ICONS`, including every avatar cosmetic (not an inventory item) and Pokémon Storage (no
-icon this site could confirm). All icons are downloaded once into `web/icons/`, not hotlinked
-live, same reasoning as every other sprite on this site.
+(PokeMiners/pogo_assets) gets most balls/potions right but still has a stale Max Revive and
+Max Particles under those exact file names. So: icons for items that appeared in a real
+screenshot are cropped from that screenshot; icons for items that never appeared in one come
+from dittobase.com, chosen because its art style visually matches the screenshot-confirmed set
+rather than the stale ones. Everything else falls back to the emoji in `ICONS`, including every
+avatar cosmetic (not an inventory item) and Pokémon Storage (no icon this site could confirm).
+All icons are downloaded once into `web/icons/`, not hotlinked live, same reasoning as every
+other sprite on this site.
+
+**A screenshot crop being first-party does not make the identification of *which item it is*
+first-party too — this shipped wrong once already.** A gold multi-pointed star cropped from
+the level 70 screen was labelled Star Piece from familiarity, not by checking it against
+anything. It is **Max Revive** — only caught when that crop was placed next to dittobase.com's
+unrelated, already-downloaded Max Revive reference and the two turned out identical. The real
+Star Piece is the purple/blue crystal shape from the level 65 screen, which two unrelated
+catalogs (PokeMiners/pogo_assets, dittobase.com) had named correctly the whole time — this
+site's own confident guess was the thing that was wrong, not the sources it doubted. Every
+item in the verified levels was re-checked against a reference after this was found; one
+genuine unresolved case surfaced and is marked as such rather than guessed again: **Max
+Particles**' screenshot crop (a blue boxy device) matches neither dittobase's nor PokeMiners'
+icon for that name, and those two sources do not match each other either — Max Particles has
+no entry in the game's own numbered `Item` enum at all (it is a Max Battle currency, not a bag
+item), so no catalog here can be treated as authoritative for it. Rather than pick one anyway,
+the label stays as a disclosed judgement call: `.lvitem-unresolved` in `styles.css` gives that
+one tile a dashed border and an italic "(?)" on its label, and `UNRESOLVED_NAME` in `levels.js`
+is where to add the next one if it's ever found, rather than silently living with a guess.
 
 **`web/level-data.js` is hand-written, not generated, and that is deliberate.** Unlike the
 Mega/Dynamax/Evolutions data files there is no wiki `action=raw` endpoint to parse
