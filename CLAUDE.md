@@ -428,8 +428,8 @@ regenerate:**
 
 ### Trainer Levels
 
-`levels.html` is a vertical timeline — a rail of dots and connecting line, oldest level at the
-top — of every trainer level reward, **1 through 80**. Levels 71-80 additionally carry the
+`levels.html` is a vertical timeline — a rail of dots and connecting line — of every trainer
+level reward, **80 down to 1**, newest tier first. Levels 71-80 additionally carry the
 Level-Up Research condition that tier needs on top of XP (the level cap rose from 50 to 80 on
 15 October 2025, see `pokemon-go/references/progression-economy.md`).
 
@@ -437,16 +437,32 @@ Level-Up Research condition that tier needs on top of XP (the level cap rose fro
 version of this page covered only levels 70-80 and separately collapsed "passed" levels behind
 a disclosure — both read as the page having no data at all for a trainer below level 70, which
 is most trainers, and the owner corrected both in the same round of feedback. Setting a current
-level only adds a highlighted dot/border to that one entry and scrolls it into view on load; it
-never hides a level in either direction.
+level only adds a highlighted dot/border to that one entry and scrolls it into view; it never
+hides a level in either direction. The dot itself is pure CSS (a styled empty `<div>`) — an
+earlier version also put a `●` character inside it, which doubled up with the div's own
+circular background into a visible bullseye once a level was highlighted and enlarged.
+
+**The XP line matches the in-game trainer-level screen's own convention, not a "how I got
+here" reading.** `xpLine()` in `levels.js` shows **the XP needed to reach the *next* level**
+on each card (`BY_LEVEL.get(entry.level + 1)`), because that is what the progress bar on that
+level's own in-game screen shows — a trainer at level 63 sees progress toward 64, not toward
+63. An earlier version showed each card's own `xp` field (the delta *to reach that level*,
+i.e. what it took to arrive), which was correct data in the wrong place: level 63's card showed
++4,050,000 (from 62) where a trainer comparing against their own screen expected +4,400,000
+(to 64) — that number is on *level 64's* card instead. Both numbers are real and both are kept,
+just unambiguously labelled (`"45,453,000 XP total · +4,400,000 XP to reach Lv 64"`).
 
 **Rewards render as icon tiles, not a sentence.** `rewardTile()` in `levels.js` draws one tile
-per `{item, qty}` entry from the data — an emoji standing in for game art (there is no item-icon
-asset pipeline on this site, and hotlinking ~30 unverified icon URLs is its own failure mode,
-the same one `check_sprites()` in `scripts/bulbapedia.py` exists to catch for Pokémon art), a
-`+qty` badge overlapping its corner, and the item's name underneath — the badge alone is
-ambiguous (+3 of *what*), so the label stays. `ICONS` in `levels.js` is the name-to-emoji map;
-an unmapped name falls back to a generic gift box rather than failing, so a new item added to
+per `{item, qty}` entry from the data — an icon, a `+qty` badge overlapping its corner, and the
+item's name underneath (the badge alone is ambiguous — +3 of *what*). The icon is real Pokémon
+GO item art for the 18 item types that appear most often (`web/icons/`, `ICON_IMG` in
+`levels.js`) and an emoji fallback for everything else (`ICONS`), including every avatar
+cosmetic, which isn't an inventory item at all. **The icons are downloaded once into the repo,
+not hotlinked live** — see `levels.js`'s header comment on `ICON_IMG` for exactly how each file
+name was derived (the game's own numeric `Item` enum from Furtif/POGOProtos, matched against
+asset filenames in ZeChrales/PogoAssets) and verified to resolve before being saved, the same
+discipline `check_sprites()` in `scripts/bulbapedia.py` applies to Pokémon sprites. An unmapped
+item name falls back to a generic gift box rather than failing, so a new item added to
 `level-data.js` degrades instead of breaking the page.
 
 **`web/level-data.js` is hand-written, not generated, and that is deliberate.** Unlike the
@@ -472,6 +488,14 @@ page that otherwise needs no account. It is saved as a new top-level `level` fie
 `Store.setLevel`/`Store.level`) — no Firestore rules change was needed, since `firestore.rules`
 already covers the whole document. The input accepts the trainer's real level, 1-80, not a
 value clamped to the 71-80 research-task tier.
+
+**The scroll-to-current-level on page load is instant, not smooth.** An animated scroll over
+up to 80 stacked cards takes over a second and reads as "didn't focus" if anything interrupts
+it before it finishes. `render()` in `levels.js` waits two `requestAnimationFrame`s (the first
+lets the browser lay out the freshly-inserted cards before measuring one; scrolling against an
+unlaid-out tree is what "landed in the wrong place" looks like) and then jumps with
+`behavior: 'auto'` on load, reserving `behavior: 'smooth'` for the one case where an animation
+is the point — right after the trainer presses Save on a new level.
 
 ### Free tier is the budget
 
