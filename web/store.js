@@ -14,9 +14,10 @@
  * owns Firebase and installs itself as the backend via Store._install().
  *
  * The same document also carries the events page's reminders and its ntfy topic (see
- * remind.js). They are separate top-level fields written separately, and every write is a
- * merge, so a reminder and a tick never overwrite one another. Same free-tier reasoning as
- * the catch list: one document, one read, arrays rewritten whole.
+ * remind.js), and the Trainer Levels page's `level` field (see levels.js). All are separate
+ * top-level fields written separately, and every write is a merge, so a reminder, a level and
+ * a tick never overwrite one another. Same free-tier reasoning as the catch list: one
+ * document, one read, arrays rewritten whole.
  *
  * SIGNED OUT THERE IS NO STORE. The set stays empty, `locked` is true, and every toggle is
  * refused — the lists still render, but nothing can be ticked. That is deliberate: a
@@ -49,6 +50,7 @@ const Store = (() => {
   let backend = null;   // { save(keys), saveQueued(keys), saveNow(patch) } — installed by auth.js
   let reminders = [];   // events-page reminders; shape is remind.js's business
   let ntfy = null;      // the ntfy topic this account publishes its reminders to
+  let level = null;     // Trainer Levels page: this account's current trainer level, or null
 
   const emit = () => listeners.forEach((fn) => fn());
 
@@ -70,6 +72,8 @@ const Store = (() => {
     get reminders() { return reminders; },
     /** The ntfy topic reminders are published to, or null until the first one is set. */
     get ntfyTopic() { return ntfy; },
+    /** This account's trainer level, as set on the Trainer Levels page, or null if unset. */
+    get level() { return level; },
 
     has: (k) => set.has(k),
     count: (keys) => keys.reduce((n, k) => n + (set.has(k) ? 1 : 0), 0),
@@ -158,13 +162,28 @@ const Store = (() => {
       }
     },
 
+    /* ---------- trainer level (Trainer Levels page) ---------- */
+
+    async setLevel(n) {
+      const before = level;
+      level = n;
+      emit();
+      try {
+        await backend?.saveNow({ level: n });
+      } catch (err) {
+        level = before;
+        emit();
+        throw err;
+      }
+    },
+
     /* ---------- wiring, for auth.js only ---------- */
 
     _install(b) { backend = b; },
     /** Called on every auth transition. Progress arrives separately, via _receive. */
     _setUser(u) {
       user = u; loaded = false; set = new Set(); queued = new Set();
-      reminders = []; ntfy = null; emit();
+      reminders = []; ntfy = null; level = null; emit();
     },
     /** A Firestore snapshot landed. `doc` is the whole document, or null for a new account. */
     _receive(keys, doc) {
@@ -172,6 +191,7 @@ const Store = (() => {
       queued = new Set((doc && doc.queued) || []);
       reminders = (doc && doc.reminders) || [];
       ntfy = (doc && doc.ntfy && doc.ntfy.topic) || null;
+      level = (doc && doc.level) || null;
       loaded = true;
       emit();
     },
@@ -245,6 +265,7 @@ function buildNav(active) {
     ['megas', 'megas.html', 'Mega Pokémon'],
     ['dynamax', 'dynamax.html', 'Dynamax'],
     ['evolve', 'evolutions.html', 'Special Evolutions'],
+    ['levels', 'levels.html', 'Trainer Levels'],
     ['notify', 'notifications.html', 'Notifications'],
     ['archive', 'archive.html', 'Archive'],
   ];

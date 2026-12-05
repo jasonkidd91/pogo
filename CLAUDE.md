@@ -131,7 +131,9 @@ evolution item, a gender lock) is a structured field on the Game Master's own
 "Special evolutions" below and the `update-evolutions` skill.
 
 `web/data.js` (the Mega Finale event) is hand-written but carries its verification sources and
-date in the header — preserve that convention for new event data.
+date in the header — preserve that convention for new event data. `web/level-data.js` (the
+Trainer Levels page, see "Trainer Levels" below) follows it for the same reason: no wiki with
+a parseable `action=raw` endpoint carries that table.
 
 ## Site architecture
 
@@ -423,6 +425,40 @@ regenerate:**
   **The caught-state green border is also turned off on this page specifically**
   (`body.evolutions .card.caught`), per the owner's call that it wasn't adding anything here
   — `.card.caught`'s own rule is untouched, so Megas/Dynamax keep it.
+
+### Trainer Levels
+
+`levels.html` lists the reward and the Level-Up Research condition for trainer levels **70
+through 80 only** — the tier added when the level cap rose from 50 to 80 on 15 October 2025
+(see `pokemon-go/references/progression-economy.md`), where every level from 71 on needs a
+research task as well as XP. Below 70 has been stable for years and is mostly Potions and
+Berries — not what this page is for.
+
+**`web/level-data.js` is hand-written, not generated, and that is deliberate.** Unlike the
+Mega/Dynamax/Evolutions data files there is no wiki `action=raw` endpoint to parse
+deterministically here: both wikis that carry this table (Bulbapedia, the Pokémon GO Fandom
+wiki) sit behind the same Cloudflare challenge `scripts/bulbapedia.py` already documents, so a
+scraper would have nothing to fetch. It follows `web/data.js`'s convention instead — entered by
+hand, cross-checked against multiple agreeing sources, with those sources and the verification
+date recorded in the header. Re-verify it against fresh sources whenever Niantic next changes
+the cap, the reward list, or the research tasks; never extend it from memory.
+
+It is not a catch-list tracker — nothing on it is ticked, so it carries no `data-tracker` and
+no full sign-in gate, same reasoning as the events and Deal Check pages. The one piece of
+account state it has, **the trainer's current level**, asks for sign-in itself inside its own
+`.lvset` panel, the same pattern the events page's reminders panel uses, rather than gating a
+page that otherwise needs no account. It is saved as a new top-level `level` field on the same
+`users/{uid}` document the catch lists and reminders already use (see `store.js`'s
+`Store.setLevel`/`Store.level`) — no Firestore rules change was needed, since `firestore.rules`
+already covers the whole document.
+
+Setting a level does three things, all computed client-side at render time against the fixed
+70-80 table: the matching card is marked `.lvcard.current` and scrolled into view on load;
+every level below it moves into a `<details>` element headed "Levels you've already passed",
+collapsed by default (native disclosure, so no manual `hidden`-toggling is needed); and every
+level at or above it stays visible, same as when no level is set at all. A trainer below level
+70 correctly sees nothing collapsed — the input accepts their real level (1-80), not a value
+clamped to this page's own range.
 
 ### Free tier is the budget
 

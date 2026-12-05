@@ -25,6 +25,8 @@
  *   deal calculator     .calc .cfield .cresult      value.js
  *   base price table    .refgrid .refrow            value.js
  *   coins vs. direct    .coingrid .coinrow          value.js
+ *   trainer level card  .lvcard .lvsection .lvlines levels.js
+ *   current-level set   .lvset                      levels.js
  *
  * A page owns its domain-specific components and builds them from the primitives above —
  * the events page's .ecard/.erow/.ecaveat in events.js, and .remindbox/.rb-* in remind.js,
@@ -1084,4 +1086,86 @@ a.rname:hover { color: var(--accent); }
   .calc-grid { grid-template-columns: 1fr 1fr; }
   .cverdict { flex-wrap: wrap; }
   .coinrow { flex-direction: column; align-items: flex-start; }
+}
+
+/* ---------- Trainer Levels page (levels.js) ----------
+   A timeline, not a grid of cards — one row per level, descending (max to min), with no
+   sprite and nothing to tick. .lvset is the "your current level" control; it sits above the
+   list rather than inside .summary, which stays exactly what UI.summary() renders. */
+
+.lvset {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3);
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: var(--sp-5) var(--sp-6); margin-bottom: var(--sp-6);
+}
+.lvset-label { font-size: var(--fs-sub); color: var(--muted); }
+.lvset #lv-input {
+  font: inherit; font-size: var(--fs-name); font-variant-numeric: tabular-nums;
+  background: var(--surface-2); color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--r-lg);
+  padding: 7px 10px; width: 5em;
+}
+.lvset #lv-input:focus { outline: none; border-color: var(--accent); }
+.lvset .lvsave {
+  font: inherit; font-size: var(--fs-ui); font-weight: 600;
+  background: var(--accent); color: #0b1020; border: none; border-radius: var(--r-lg);
+  padding: 7px 16px; cursor: pointer;
+}
+.lvset .lvsave:hover { filter: brightness(1.08); }
+.lvset-status { color: #f87171; font-size: var(--fs-sub); }
+.lvset-current { color: var(--muted); font-size: var(--fs-sub); }
+.lvset-note { color: var(--muted); font-size: var(--fs-ui); margin: 0; flex: 1 1 260px; }
+
+.lvlist { display: flex; flex-direction: column; gap: var(--sp-4); }
+
+.lvcard {
+  display: flex; gap: var(--sp-5); align-items: flex-start;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: var(--sp-5) var(--sp-6);
+}
+/* The one level matching the account's saved level — a highlighted border, not the "caught"
+   green, since nothing here is ticked and that colour means something else everywhere else
+   on this site. */
+.lvcard.current { border-color: var(--accent); background: rgba(91,140,255,.07); }
+
+.lvbadge {
+  flex: 0 0 auto; min-width: 54px; text-align: center;
+  font-size: var(--fs-ui); font-weight: 800; letter-spacing: -.01em;
+  background: var(--surface-2); border: 1px solid var(--border-bright);
+  border-radius: var(--r-lg); padding: 8px 4px; font-variant-numeric: tabular-nums;
+}
+.lvcard.current .lvbadge { background: var(--accent); color: #0b1020; border-color: var(--accent); }
+
+.lvbody { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: var(--sp-3); }
+.lvxp { font-size: var(--fs-ui); color: var(--muted); font-variant-numeric: tabular-nums; }
+.lvxp b { color: var(--text); }
+
+.lvhead {
+  font-size: var(--fs-meta); text-transform: uppercase; letter-spacing: .09em;
+  color: var(--muted); margin-bottom: 3px;
+}
+.lvlines { margin: 0; padding-left: 1.1em; font-size: var(--fs-ui); }
+.lvlines li { margin: 1px 0; }
+
+.lvcosmetic {
+  align-self: flex-start;
+  font-size: var(--fs-pill); font-weight: 700; letter-spacing: .03em;
+  color: var(--super); border: 1px solid rgba(167,139,250,.45);
+  padding: 2px 8px; border-radius: var(--r-xs);
+}
+
+/* Native <details>: collapsed by default, no manual hidden-toggling needed, and free
+   keyboard/screen-reader support for the disclosure. */
+.lvpassed { margin-top: var(--sp-6); }
+.lvpassed summary {
+  cursor: pointer; font-size: var(--fs-ui); color: var(--muted);
+  padding: var(--sp-3) 0; border-top: 1px solid var(--border);
+}
+.lvpassed summary:hover { color: var(--text); }
+.lvpassed[open] summary { color: var(--text); }
+.lvpassed .lvlist { margin-top: var(--sp-4); }
+
+@media (max-width: 560px) {
+  .lvcard { flex-direction: column; }
+  .lvbadge { min-width: 44px; }
 }
