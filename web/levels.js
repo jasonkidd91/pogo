@@ -16,17 +16,29 @@
  */
 
 /**
- * Real item art for the 18 reward types that appear most often, downloaded once into
- * web/icons/ (96x96, re-encoded) rather than hotlinked live from a third party on every page
- * view. Provenance: each name below is the game's own numeric item ID — from the `Item` enum
- * in Furtif/POGOProtos' base.proto (e.g. `ITEM_ULTRA_BALL = 3`) — formatted as the asset
- * dump ZeChrales/PogoAssets names its files (`Item_0003.png`), or by the dump's own name for
- * the two incubators, which that enum doesn't cover (`Incubator.png` / `Incubator_Super.png`).
- * Every one of these exact URLs was confirmed to resolve (HTTP 200) before being saved, same
- * discipline as `check_sprites()` in scripts/bulbapedia.py. Everything else — one-off items
- * this repo could not verify an exact icon for this way, plus every avatar cosmetic, which
- * isn't an inventory item at all — falls back to the emoji in ICONS below rather than
- * guessing at an icon.
+ * Real item art, downloaded once into web/icons/ rather than hotlinked live from a third
+ * party on every page view. Two different trust levels, and the split matters:
+ *
+ * SCREENSHOT-VERIFIED (highest trust) — cropped directly from the trainer's own live game
+ * screen (the level 63/64/65/67/70/71 reward trays), because every third-party source tried
+ * here turned out to carry at least one stale icon: a well-known community asset dump
+ * (ZeChrales/PogoAssets) rendered Incense as an old amber honey-jar the live game no longer
+ * uses; a second, more actively-maintained one (PokeMiners/pogo_assets) got Ultra Ball and
+ * several others right but still had a stale Star Piece and Max Particles under those exact
+ * file names. A first-party screenshot cannot be stale. These: Master Ball, Item Storage,
+ * Lucky Egg, Incense, Super Incubator, Star Piece, Max Particles, Ultra Ball, Gift-holding
+ * space, Pinap Berry, Postcard Storage, Nanab Berry, a Level 65 cosmetic, Razz Berry, Shoes,
+ * Rare Candy XL, Premium Raid Pass, Lure Module.
+ *
+ * CROSS-REFERENCED (good confidence, not screenshot-checked) — from dittobase.com's item
+ * catalog, whose art style matches the screenshot-verified set (a coherent "faceted gem/
+ * crystal" redesign) rather than the older flat-cartoon style the stale files above used.
+ * Used only for items that never appeared in a screenshot: Poké Ball, Great Ball, Potion,
+ * Super Potion, Hyper Potion, Max Potion, Revive, Max Revive, Golden Razz Berry, Elite Fast
+ * TM, Elite Charged TM, Fast TM, Max Mushroom, basic Incubator.
+ *
+ * Nothing here is used merely because a filename or a numeric item ID matched — every one of
+ * these was opened and visually compared before being saved.
  */
 const ICON_IMG = {
   'Poké Ball': 'icons/poke-ball.png', 'Great Ball': 'icons/great-ball.png',
@@ -34,22 +46,25 @@ const ICON_IMG = {
   'Potion': 'icons/potion.png', 'Super Potion': 'icons/super-potion.png',
   'Hyper Potion': 'icons/hyper-potion.png', 'Max Potion': 'icons/max-potion.png',
   'Revive': 'icons/revive.png', 'Max Revive': 'icons/max-revive.png',
-  'Incense': 'icons/incense.png',
+  'Incense': 'icons/incense.png', 'Lucky Egg': 'icons/lucky-egg.png',
   'Razz Berry': 'icons/razz-berry.png', 'Nanab Berry': 'icons/nanab-berry.png',
   'Pinap Berry': 'icons/pinap-berry.png', 'Golden Razz Berry': 'icons/golden-razz-berry.png',
-  'Premium Raid Pass': 'icons/premium-raid-pass.png',
+  'Premium Raid Pass': 'icons/premium-raid-pass.png', 'Lure Module': 'icons/lure-module.png',
   'Incubator': 'icons/incubator.png', 'Super Incubator': 'icons/super-incubator.png',
+  'Star Piece': 'icons/star-piece.png', 'Max Particles': 'icons/max-particles.png',
+  'Gift-holding space': 'icons/gift-holding.png', 'Item Storage': 'icons/item-storage.png',
+  'Postcard Storage': 'icons/postcard-storage.png', 'Rare Candy XL': 'icons/rare-candy-xl.png',
+  'Elite Fast TM': 'icons/elite-fast-tm.png', 'Elite Charged TM': 'icons/elite-charged-tm.png',
+  'Fast TM': 'icons/fast-tm.png', 'Max Mushroom': 'icons/max-mushroom.png',
+  'Shoes': 'icons/shoes.png', 'Jacket (Level 65)': 'icons/jacket-l65.png',
 };
 
-/** Emoji fallback for everything ICON_IMG doesn't cover — an unmapped name falls back further,
- * to a generic gift box, rather than failing. */
+/** Emoji fallback — only Pokémon Storage (no confirmed icon found) and the avatar cosmetics
+ * this repo could not verify art for. An unmapped name falls back further, to a generic gift
+ * box, rather than failing. */
 const ICONS = {
-  'Lucky Egg': '✨', 'Lure Module': '🧲', 'Star Piece': '⭐',
-  'Fast TM': '💾', 'Elite Fast TM': '💾', 'Elite Charged TM': '💾',
-  'Max Particles': '⚡', 'Rare Candy XL': '🍬', 'Max Mushroom': '🍄',
-  'Gift-holding space': '🎁', 'Item Storage': '🎒', 'Pokémon Storage': '📦',
-  'Postcard Storage': '📮',
-  'Shoes': '👟', 'Shades': '🕶️', 'Pants': '👖', 'Pose': '🕺',
+  'Pokémon Storage': '📦',
+  'Shades': '🕶️', 'Pants': '👖', 'Pose': '🕺',
   'Hairstyle (Short) and Hairstyle (Long)': '💇', 'Jacket': '🧥',
 };
 
@@ -118,7 +133,12 @@ function levelNode(entry, isCurrent) {
     UI.el('div', { class: 'lvbody' },
       UI.el('div', { class: 'lvhead-row' },
         UI.el('span', { class: 'lvbadge', text: `Lv ${entry.level}` }),
-        xpLine(entry)),
+        xpLine(entry),
+        entry.verified && UI.el('span', {
+          class: 'lvverified',
+          title: "Checked directly against the owner's own game screen, not just a fan site",
+          text: '✓ Verified',
+        })),
       entry.tasks && UI.el('div', { class: 'lvsection' },
         UI.el('div', { class: 'lvhead', text: 'Level-Up Research' }),
         UI.el('ul', { class: 'lvlines' }, entry.tasks.map((t) => UI.el('li', { text: t })))),
@@ -215,6 +235,26 @@ function update() {
   render();
 }
 
+/** A page this long (80 cards) needs a way back to the top besides scrolling by hand. Shown
+ * only past a scroll threshold, same pattern store.js's stickySummary() uses for collapsing
+ * the summary bar on phones — a button that's always on screen would sit uselessly over the
+ * first couple of cards. */
+function setupBackToTop() {
+  const btn = document.getElementById('back-to-top');
+  if (!btn) return;
+  let queued = false;
+  const onScroll = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      btn.hidden = window.scrollY <= 600;
+    });
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+}
+
 buildNav('levels');
 UI.summary('.summary', {
   stats: [
@@ -224,3 +264,4 @@ UI.summary('.summary', {
 });
 Store.onChange(update);
 update();
+setupBackToTop();

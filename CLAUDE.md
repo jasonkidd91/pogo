@@ -454,30 +454,45 @@ just unambiguously labelled (`"45,453,000 XP total · +4,400,000 XP to reach Lv 
 
 **Rewards render as icon tiles, not a sentence.** `rewardTile()` in `levels.js` draws one tile
 per `{item, qty}` entry from the data — an icon, a `+qty` badge overlapping its corner, and the
-item's name underneath (the badge alone is ambiguous — +3 of *what*). The icon is real Pokémon
-GO item art for the 18 item types that appear most often (`web/icons/`, `ICON_IMG` in
-`levels.js`) and an emoji fallback for everything else (`ICONS`), including every avatar
-cosmetic, which isn't an inventory item at all. **The icons are downloaded once into the repo,
-not hotlinked live** — see `levels.js`'s header comment on `ICON_IMG` for exactly how each file
-name was derived (the game's own numeric `Item` enum from Furtif/POGOProtos, matched against
-asset filenames in ZeChrales/PogoAssets) and verified to resolve before being saved, the same
-discipline `check_sprites()` in `scripts/bulbapedia.py` applies to Pokémon sprites. An unmapped
-item name falls back to a generic gift box rather than failing, so a new item added to
-`level-data.js` degrades instead of breaking the page.
+item's name underneath (the badge alone is ambiguous — +3 of *what*). `qty: '?'` renders as
+`+?` rather than a guessed number, for the one case (level 70's Pinap Berry) where the real
+screenshot had the count hidden behind on-screen UI.
+
+**The icon set has two trust tiers, and `levels.js`'s header comment on `ICON_IMG` spells out
+why.** Every third-party source tried here had at least one stale icon under a plausible-
+looking name: a well-known community asset dump (ZeChrales/PogoAssets) renders Incense as an
+old amber jar the live game no longer shows; a second, more actively-maintained one
+(PokeMiners/pogo_assets) gets most balls/potions right but still has a stale Star Piece and
+Max Particles under those exact file names; two independent catalog sites agreed with each
+other on a Star Piece icon that does not match what four separate screenshots show. Trusting a
+filename or a numeric item ID — even a verified one — was not enough. So: icons for items that
+appeared in a real screenshot are cropped from that screenshot; icons for items that never
+appeared in one come from dittobase.com, chosen because its art style visually matches the
+screenshot-confirmed set rather than the stale ones. Everything else falls back to the emoji
+in `ICONS`, including every avatar cosmetic (not an inventory item) and Pokémon Storage (no
+icon this site could confirm). All icons are downloaded once into `web/icons/`, not hotlinked
+live, same reasoning as every other sprite on this site.
 
 **`web/level-data.js` is hand-written, not generated, and that is deliberate.** Unlike the
 Mega/Dynamax/Evolutions data files there is no wiki `action=raw` endpoint to parse
 deterministically here: both wikis that carry this table (Bulbapedia, the Pokémon GO Fandom
 wiki) sit behind the same Cloudflare challenge `scripts/bulbapedia.py` already documents, so a
-scraper would have nothing to fetch. It follows `web/data.js`'s convention instead — entered by
-hand, cross-checked against multiple agreeing sources, with those sources and the verification
-date recorded in the header. The levels 1-69 figures were cross-checked two ways: one source's
-per-level XP deltas were summed and checked against two other sources' cumulative totals at
-every multiple of 5, and a reward list was independently confirmed against a second source at
-three spot-checked levels (60, 63, 69) — the same "two sources, never one" standard
-`scripts/check_serebii.py` applies to the Mega/Dynamax roster. Re-verify against fresh sources
-whenever Niantic next changes the cap, the reward list, or the research tasks; never extend it
-from memory.
+scraper would have nothing to fetch.
+
+**The fan-site reward CONTENT in this file was wrong, and three sites agreeing with each
+other did not catch it.** The XP-per-level figures held up under cross-checking (one source's
+deltas sum to match two other sources' cumulative totals at every multiple of 5, and the
+live game's own progress bar at level 64 — `1,553,292 / 4,400,000` — matches this file's
+number exactly). The reward *items* did not: the owner's own level 70 screen has a Master
+Ball, a Star Piece and 20 Max Particles that no fan site mentioned, and is missing the Max
+Potion/Max Revive every fan site claimed it has. A `verified: true` flag marks the levels
+(63, 64, 65, 67, 70, 71) whose `rewards`/`cosmetic`/`perks` were read directly off a real game
+screen instead — rendered as a green **✓ Verified** badge (`.lvverified` in `styles.css`) so
+the distinction is visible on the page, not just in a code comment. Every level without the
+flag still carries the original, now-suspect fan-site reward list, and should be treated as
+unconfirmed until checked the same way. Extending `verified` to more levels means getting
+more screenshots and reading them directly — not finding a fan site that agrees, since that is
+exactly the failure mode that produced the wrong data in the first place.
 
 It is not a catch-list tracker — nothing on it is ticked, so it carries no `data-tracker` and
 no full sign-in gate, same reasoning as the events and Deal Check pages. The one piece of
@@ -496,6 +511,11 @@ lets the browser lay out the freshly-inserted cards before measuring one; scroll
 unlaid-out tree is what "landed in the wrong place" looks like) and then jumps with
 `behavior: 'auto'` on load, reserving `behavior: 'smooth'` for the one case where an animation
 is the point — right after the trainer presses Save on a new level.
+
+**A floating "↑ Top" button** (`#back-to-top`, `setupBackToTop()` in `levels.js`) appears past
+a 600px scroll threshold, same pattern as `stickySummary()`'s phone-only collapse in
+`store.js` — present only once it earns its keep on an 80-card page, not permanently parked
+over the first couple of cards.
 
 ### Free tier is the budget
 

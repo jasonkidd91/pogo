@@ -5,34 +5,39 @@
  * There is no wiki with an `action=raw` endpoint for this: the two wikis that carry the full
  * table (Bulbapedia, the Pokemon GO Fandom wiki) both sit behind the same Cloudflare
  * challenge documented in scripts/bulbapedia.py, so there is nothing here for a deterministic
- * parser to fetch. This follows web/data.js's convention instead: hand entered, cross-checked
- * against multiple agreeing sources, with those sources and the date recorded here rather
- * than trusted from memory.
+ * parser to fetch.
  *
- * VERIFIED 5 Dec 2026 against:
- *   - Official:   https://pokemongo.com/news/pgo-leveling-update-details-2025
- *                 (the level 50->80 cap raise, the 71-80 Level-Up Research requirement, and
- *                 the avatar cosmetic reward on levels 71/73/75/77/79/80)
+ * **The fan-site reward CONTENT this file originally shipped with was wrong**, discovered
+ * when the owner compared it against their own live game screen. The XP-per-level figures
+ * were fine (three independent fan sites agreed, and the running total reproduces every
+ * cumulative figure they report at every multiple of 5 — see `xp`/`totalXp` below), but the
+ * ITEM lists were not: level 70's actual reward tray has a Master Ball, a Star Piece and 20
+ * Max Particles, none of which any fan site mentioned, and is missing the Max Potion/Max
+ * Revive every fan site claimed it has. Three fan sites agreeing with each other is not the
+ * same as agreeing with the game — they likely share a common (stale) ancestor.
+ *
+ * `verified: true` on a level below means its `rewards`/`cosmetic`/`perks` were read directly
+ * off the owner's own game screen (6 Dec 2026) — see the screenshots in that session. Every
+ * other level still carries the original, now-suspect fan-site rewards from:
  *   - Breakdown:  https://www.pockettactics.com/pokemon-go/level-requirements
- *                 (full level 1-80 reward and XP-per-level table)
  *   - Cross-check: https://digancy.com/pokemon-go-level-70-to-level-80-research-tasks-and-rewards/
- *                 (independently confirms levels 60, 63, 69 and all of 70-80)
  *   - Cross-check: https://www.theclick.gg/pokemon-go-level-requirements/
- *                 (independently confirms cumulative XP at levels 5-70 in 5s)
  *   - XP curve:   https://pokemongoxp.com/raw-data/
- * The running total of every per-level XP delta below reproduces every cumulative figure
- * theclick.gg and digancy report at levels 5, 10, 15, ..., 70 exactly — see the arithmetic
- * check run when this file was built. Where two secondary sources used different item
- * wording ("Premium Raid Pass" vs. "Premium Battle Pass") the name matching Pokemon GO's own
- * established terminology (pokemon-go/references/progression-economy.md) was kept.
+ *   - Official:   https://pokemongo.com/news/pgo-leveling-update-details-2025 (cap raise,
+ *                 71-80 Level-Up Research requirement, avatar cosmetics 71-80)
+ * Treat an unverified level's reward LIST as unconfirmed until it has been checked the same
+ * way — the XP figures are solid, the items are not. Levels 63, 64, 65, 67, 70 and 71 are
+ * `verified`; the rest are not yet.
  *
  * `xp` is the XP required FROM THE PREVIOUS LEVEL (null for level 1, the starting level).
  * `totalXp` is the cumulative XP to reach that level. `tasks` is the Level-Up Research
  * requirement — only levels 71-80 have one. `cosmetic` is the avatar item unlocked at that
  * level, or null. `rewards` is a list of { item, qty } — `item` is a display name, matched
- * against the ICONS map in levels.js for its icon; an unmapped name falls back to a generic
- * icon there rather than failing. `perks` is for the rare reward that isn't an item count at
- * all (level 71's Lucky Friends chance).
+ * against ICON_IMG/ICONS in levels.js for its icon; `qty: '?'` means the real screenshot had
+ * this reward obscured by on-screen UI (level 70's Pinap Berry count, hidden behind the close
+ * button) rather than a guessed number. `perks` is for a reward that isn't an item count at
+ * all (level 70's Lucky Friend chance increase — the screenshots show this belongs on 70, not
+ * 71 as every fan site claimed).
  *
  * Re-verify this file whenever Niantic next changes the level cap, the reward list, or the
  * Level-Up Research tasks — none of that can be derived from the Game Master the way the
@@ -211,44 +216,46 @@ const LEVELS = [
   { level: 62, xp: 3700000, totalXp: 41403000, tasks: null, cosmetic: null,
     rewards: [{ item: 'Ultra Ball', qty: 20 }, { item: 'Razz Berry', qty: 15 },
       { item: 'Max Revive', qty: 10 }, { item: 'Incubator', qty: 1 }] },
-  { level: 63, xp: 4050000, totalXp: 45453000, tasks: null, cosmetic: null,
-    rewards: [{ item: 'Ultra Ball', qty: 20 }, { item: 'Pinap Berry', qty: 15 },
-      { item: 'Max Potion', qty: 20 }, { item: 'Gift-holding space', qty: 5 }] },
-  { level: 64, xp: 4400000, totalXp: 49853000, tasks: null, cosmetic: null,
-    rewards: [{ item: 'Ultra Ball', qty: 20 }, { item: 'Nanab Berry', qty: 15 },
-      { item: 'Max Revive', qty: 10 }, { item: 'Incense', qty: 1 }] },
-  { level: 65, xp: 4750000, totalXp: 54603000, tasks: null, cosmetic: null,
-    rewards: [{ item: 'Ultra Ball', qty: 30 }, { item: 'Razz Berry', qty: 15 },
-      { item: 'Max Potion', qty: 30 }, { item: 'Max Revive', qty: 15 }, { item: 'Star Piece', qty: 3 },
-      { item: 'Incubator', qty: 3 }, { item: 'Lure Module', qty: 3 }, { item: 'Item Storage', qty: 50 }] },
+  { level: 63, xp: 4050000, totalXp: 45453000, tasks: null, cosmetic: null, verified: true,
+    rewards: [{ item: 'Gift-holding space', qty: 5 }, { item: 'Max Particles', qty: 10 },
+      { item: 'Ultra Ball', qty: 10 }, { item: 'Pinap Berry', qty: 3 }] },
+  { level: 64, xp: 4400000, totalXp: 49853000, tasks: null, cosmetic: null, verified: true,
+    rewards: [{ item: 'Incense', qty: 1 }, { item: 'Star Piece', qty: 5 },
+      { item: 'Ultra Ball', qty: 10 }, { item: 'Nanab Berry', qty: 3 }] },
+  { level: 65, xp: 4750000, totalXp: 54603000, tasks: null, cosmetic: 'Jacket (Level 65)', verified: true,
+    rewards: [{ item: 'Item Storage', qty: 50 }, { item: 'Unconfirmed item', qty: 3 },
+      { item: 'Lure Module', qty: 3 }, { item: 'Super Incubator', qty: 3 },
+      { item: 'Star Piece', qty: 10 }, { item: 'Max Particles', qty: 20 },
+      { item: 'Ultra Ball', qty: 15 }, { item: 'Razz Berry', qty: 3 }] },
   { level: 66, xp: 5250000, totalXp: 59853000, tasks: null, cosmetic: null,
     rewards: [{ item: 'Ultra Ball', qty: 20 }, { item: 'Pinap Berry', qty: 15 },
       { item: 'Max Potion', qty: 20 }, { item: 'Star Piece', qty: 1 }] },
-  { level: 67, xp: 5750000, totalXp: 65603000, tasks: null, cosmetic: null,
-    rewards: [{ item: 'Ultra Ball', qty: 20 }, { item: 'Nanab Berry', qty: 15 },
-      { item: 'Max Revive', qty: 10 }, { item: 'Postcard Storage', qty: 50 }] },
+  { level: 67, xp: 5750000, totalXp: 65603000, tasks: null, cosmetic: null, verified: true,
+    rewards: [{ item: 'Postcard Storage', qty: 50 }, { item: 'Star Piece', qty: 5 },
+      { item: 'Ultra Ball', qty: 10 }, { item: 'Nanab Berry', qty: 3 }] },
   { level: 68, xp: 6250000, totalXp: 71853000, tasks: null, cosmetic: null,
     rewards: [{ item: 'Ultra Ball', qty: 20 }, { item: 'Razz Berry', qty: 15 },
       { item: 'Max Potion', qty: 20 }, { item: 'Incubator', qty: 1 }] },
   { level: 69, xp: 6750000, totalXp: 78603000, tasks: null, cosmetic: null,
     rewards: [{ item: 'Ultra Ball', qty: 20 }, { item: 'Pinap Berry', qty: 15 },
       { item: 'Max Revive', qty: 10 }, { item: 'Lure Module', qty: 1 }] },
-  { level: 70, xp: 7250000, totalXp: 85853000, tasks: null, cosmetic: null,
-    rewards: [{ item: 'Ultra Ball', qty: 70 }, { item: 'Pinap Berry', qty: 60 },
-      { item: 'Max Potion', qty: 50 }, { item: 'Max Revive', qty: 25 }, { item: 'Lucky Egg', qty: 6 },
-      { item: 'Super Incubator', qty: 3 }, { item: 'Incense', qty: 6 }, { item: 'Master Ball', qty: 1 },
-      { item: 'Item Storage', qty: 75 }] },
-  { level: 71, xp: 8000000, totalXp: 93853000, cosmetic: 'Shoes',
+  { level: 70, xp: 7250000, totalXp: 85853000, tasks: null, cosmetic: null, verified: true,
+    rewards: [{ item: 'Master Ball', qty: 1 }, { item: 'Item Storage', qty: 75 },
+      { item: 'Lucky Egg', qty: 6 }, { item: 'Incense', qty: 6 }, { item: 'Super Incubator', qty: 3 },
+      { item: 'Star Piece', qty: 10 }, { item: 'Max Particles', qty: 20 },
+      { item: 'Ultra Ball', qty: 30 }, { item: 'Pinap Berry', qty: '?' }],
+    perks: ['Lucky Friend Chance Increase — increased likelihood of becoming Lucky Friends with a Best Friend'],
+  },
+  { level: 71, xp: 8000000, totalXp: 93853000, cosmetic: 'Shoes', verified: true,
     tasks: [
       'Earn 15 Platinum medals',
       'Power up a Legendary or Mythical Pokémon 20 times',
       'Make 999 Nice Throws',
       'Catch 100 Pokémon in a single day',
     ],
-    rewards: [{ item: 'Ultra Ball', qty: 30 }, { item: 'Nanab Berry', qty: 25 },
-      { item: 'Max Potion', qty: 20 }, { item: 'Premium Raid Pass', qty: 1 },
-      { item: 'Rare Candy XL', qty: 1 }],
-    perks: ["An increased chance of becoming Lucky Friends with trainers you've reached a friendship milestone with"],
+    rewards: [{ item: 'Rare Candy XL', qty: 1 }, { item: 'Premium Raid Pass', qty: 1 },
+      { item: 'Max Particles', qty: 20 }, { item: 'Ultra Ball', qty: 30 },
+      { item: 'Nanab Berry', qty: 25 }],
   },
   { level: 72, xp: 8750000, totalXp: 102603000, cosmetic: null,
     tasks: [
