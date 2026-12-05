@@ -124,8 +124,39 @@ function queueBadge(e) {
   });
 }
 
+/**
+ * The real-world date of the next full moon, for Ursaring -> Ursaluna's "Full Moon event"
+ * condition — the one thing on this page that isn't game data at all, just astronomy. Mean
+ * synodic month from a known reference new moon (2000-01-06 18:14 UTC); this is a STABLE
+ * formula like the site's CP/DPS math, NOT a scraped or Niantic-announced date, so it is
+ * computed here at render time rather than baked into evolution-data.js by the generator.
+ *
+ * Deliberately date-only, not time-of-day: the true full moon can land several hours off a
+ * mean-cycle estimate like this one, and Pokemon GO's own in-game eligibility window is
+ * reported to depend on moonrise/moonset at the player's own location on top of that — so a
+ * precise countdown here would be a confidently wrong one. This is a "mark your calendar"
+ * hint, not a reminder trigger, and deliberately isn't wired into Remind.
+ */
+function nextFullMoon(from = new Date()) {
+  const SYNODIC_DAYS = 29.530588853;
+  const KNOWN_NEW_MOON = Date.UTC(2000, 0, 6, 18, 14);
+  const daysSince = (from.getTime() - KNOWN_NEW_MOON) / 86400000;
+  const cyclePos = ((daysSince % SYNODIC_DAYS) + SYNODIC_DAYS) % SYNODIC_DAYS;
+  const daysToFull = ((SYNODIC_DAYS / 2 - cyclePos) + SYNODIC_DAYS) % SYNODIC_DAYS;
+  return new Date(from.getTime() + daysToFull * 86400000);
+}
+
+function fullMoonBadge(e) {
+  if (!e.conditions.includes('Full Moon event')) return null;
+  const date = nextFullMoon().toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  return UI.tag('tag-cond', `Next full moon: ${date}`,
+    "Approximate, by date only — the exact in-game window depends on your location's " +
+    "moonrise/moonset, not just the calendar date.");
+}
+
 function badgesFor(e) {
-  return [queueBadge(e), ...e.conditions.map((text) => UI.tag('tag-cond', text, text))];
+  return [queueBadge(e), fullMoonBadge(e),
+    ...e.conditions.map((text) => UI.tag('tag-cond', text, text))].filter(Boolean);
 }
 
 function render() {

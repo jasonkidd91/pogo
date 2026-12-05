@@ -225,7 +225,8 @@ def make_row(from_label, b, quests, all_ps, fams):
     conditions, cats = [], []
 
     for flag, text in (("onlyDaytime", "By day"), ("onlyNighttime", "By night"),
-                        ("onlyFullMoon", "Full Moon event"), ("onlyUpsideDown", "Upside-Down event"),
+                        ("onlyFullMoon", "Full Moon event"),
+                        ("onlyUpsideDown", "Hold phone upside-down"),
                         ("onlyDuskPeriod", "At dusk")):
         if b.get(flag):
             conditions.append(text)

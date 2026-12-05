@@ -95,7 +95,7 @@ const EVOLUTIONS = [
   {"name": "Meowstic", "from": "Espurr", "art": "meowstic-female", "conditions": ["Must be female"], "categories": ["gender"], "candyCost": 50, "form": "Female", "types": ["Psychic"], "fam": ["espurr", "meowstic"]},
   {"name": "Aromatisse", "from": "Spritzee", "art": "aromatisse", "conditions": ["Use 1 Incense"], "categories": ["quest"], "candyCost": 50, "types": ["Fairy"], "fam": ["aromatisse", "spritzee"]},
   {"name": "Slurpuff", "from": "Swirlix", "art": "slurpuff", "conditions": ["Feed your buddy 25 treats"], "categories": ["buddy"], "candyCost": 50, "types": ["Fairy"], "fam": ["slurpuff", "swirlix"]},
-  {"name": "Malamar", "from": "Inkay", "art": "malamar", "conditions": ["Upside-Down event"], "categories": ["event"], "candyCost": 50, "types": ["Dark", "Psychic"], "fam": ["inkay", "malamar"]},
+  {"name": "Malamar", "from": "Inkay", "art": "malamar", "conditions": ["Hold phone upside-down"], "categories": ["event"], "candyCost": 50, "types": ["Dark", "Psychic"], "fam": ["inkay", "malamar"]},
   {"name": "Heliolisk", "from": "Helioptile", "art": "heliolisk", "conditions": ["Sun Stone"], "categories": ["item"], "candyCost": 50, "types": ["Electric", "Normal"], "fam": ["heliolisk", "helioptile"]},
   {"name": "Tyrantrum", "from": "Tyrunt", "art": "tyrantrum", "conditions": ["By day"], "categories": ["event"], "candyCost": 50, "types": ["Rock", "Dragon"], "fam": ["tyrantrum", "tyrunt"]},
   {"name": "Aurorus", "from": "Amaura", "art": "aurorus", "conditions": ["By night"], "categories": ["event"], "candyCost": 50, "types": ["Rock", "Ice"], "fam": ["amaura", "aurorus"]},
