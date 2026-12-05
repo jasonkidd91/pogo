@@ -4,7 +4,7 @@
  * GENERATED — do not hand-edit. Regenerate with: python3 scripts/update_events.py
  * Source: https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/events.json
  *         (ScrapedDuck, which scrapes https://leekduck.com/events/)
- * Fetched: 2026-12-03 20:05 local
+ * Fetched: 2026-12-05 01:36 local
  *
  * EVENTS ARE LIVE DATA. events.js fetches the feed above on every page load and renders
  * that; this file is only what it shows while the fetch is in flight or if it fails, and
@@ -23,7 +23,7 @@
  * rotations are published. events.js branches on the suffix; do not normalise it away.
  */
 
-const EVENTS_FETCHED = "2026-12-03 20:05";
+const EVENTS_FETCHED = "2026-12-05 01:36";
 const EVENTS_SOURCE = "https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/events.json";
 
 const EVENTS_SNAPSHOT = [
@@ -62,7 +62,7 @@ const EVENTS_SNAPSHOT = [
   {"id": "mega-glalie-in-mega-raids-december-2026", "name": "Mega Glalie in Mega Raids", "type": "raid-battles", "heading": "Raid Battles", "link": "https://leekduck.com/events/mega-glalie-in-mega-raids-december-2026/", "start": "2026-12-23T06:00:00.000", "end": "2026-12-29T22:00:00.000", "mons": ["Mega Glalie"], "blurb": "Raid bosses change at 6:00 a.m. local time.", "has": ["raids", "shiny"]},
   {"id": "raidhour20261223", "name": "Lugia Raid Hour", "type": "raid-hour", "heading": "Raid Hour", "link": "https://leekduck.com/events/raidhour20261223/", "start": "2026-12-23T18:00:00.000", "end": "2026-12-23T19:00:00.000"},
   {"id": "pokemonspotlighthour2026-12-24", "name": "Delibird Spotlight Hour", "type": "pokemon-spotlight-hour", "heading": "Pokémon Spotlight Hour", "link": "https://leekduck.com/events/pokemonspotlighthour2026-12-24/", "start": "2026-12-24T18:00:00.000", "end": "2026-12-24T19:00:00.000", "bonus": "2× Catch XP", "mons": ["Delibird"]},
-  {"id": "hatch-day-december-2026", "name": "Hatch Day", "type": "event", "heading": "Event", "link": "https://leekduck.com/events/hatch-day-december-2026/", "start": "2026-12-26T11:00:00.000", "end": "2026-12-26T17:00:00.000"},
+  {"id": "chingling-hatch-day-2026", "name": "Chingling Hatch Day", "type": "event", "heading": "Event", "link": "https://leekduck.com/events/chingling-hatch-day-2026/", "start": "2026-12-26T11:00:00.000", "end": "2026-12-26T17:00:00.000", "blurb": "Chingling Hatch Day features more Chingling hatching from 2 km Eggs and an increased chance of hatching Shiny Chingling!", "has": ["bonuses", "research", "shiny"], "caveats": [{"k": "shiny", "t": "Chingling Hatch Day features more Chingling hatching from 2 km Eggs and an increased chance of hatching Shiny Chingling!"}]},
   {"id": "max-mondays-2026-12-28", "name": "Dynamax Magikarp during Max Monday", "type": "max-mondays", "heading": "Max Mondays", "link": "https://leekduck.com/events/max-mondays-2026-12-28/", "start": "2026-12-28T06:00:00.000", "end": "2026-12-28T21:00:00.000"},
   {"id": "new-years-2027", "name": "New Year's 2027", "type": "event", "heading": "Event", "link": "https://leekduck.com/events/new-years-2027/", "start": "2026-12-29T10:00:00.000", "end": "2027-01-04T20:00:00.000"},
   {"id": "gbl-daydream-destinations_great-league-mega-edition_ultra-league-mega-edition_master-league-mega-edition-split-2", "name": "Great League: Mega Edition, Ultra League: Mega Edition, and Master League: Mega Edition | Daydream Destinations", "type": "go-battle-league", "heading": "GO Battle League", "link": "https://leekduck.com/events/gbl-daydream-destinations_great-league-mega-edition_ultra-league-mega-edition_master-league-mega-edition-split-2/", "start": "2026-12-29T21:00:00.000Z", "end": "2027-01-05T21:00:00.000Z"},
