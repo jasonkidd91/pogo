@@ -1,33 +1,38 @@
 /**
- * Trainer Levels: rewards and Level-Up Research conditions for levels 70-80.
+ * Trainer Levels: rewards and conditions for every level, 1 through 80.
  *
  * SLOW, hand-maintained data (see CLAUDE.md's STABLE/SLOW/LIVE rule) — not a GENERATED file.
- * Unlike mega-data.js/max-data.js there is no wiki with a `action=raw` endpoint for this: the
- * two wikis that carry the full table (Bulbapedia, the Pokemon GO Fandom wiki) both sit behind
- * the same Cloudflare challenge documented in scripts/bulbapedia.py, so there is nothing here
- * for a deterministic parser to fetch. This follows web/data.js's convention instead: hand
- * entered, cross-checked against multiple agreeing sources, with those sources and the date
- * recorded here rather than trusted from memory.
+ * There is no wiki with an `action=raw` endpoint for this: the two wikis that carry the full
+ * table (Bulbapedia, the Pokemon GO Fandom wiki) both sit behind the same Cloudflare
+ * challenge documented in scripts/bulbapedia.py, so there is nothing here for a deterministic
+ * parser to fetch. This follows web/data.js's convention instead: hand entered, cross-checked
+ * against multiple agreeing sources, with those sources and the date recorded here rather
+ * than trusted from memory.
  *
  * VERIFIED 5 Dec 2026 against:
- *   - Official:  https://pokemongo.com/news/pgo-leveling-update-details-2025
- *                (confirms the level 50->80 cap raise, the 71-80 Level-Up Research
- *                requirement, and the avatar cosmetic reward on each odd level 71-79 plus 80)
- *   - Breakdown: https://www.pockettactics.com/pokemon-go/level-requirements
- *   - Breakdown: https://digancy.com/pokemon-go-level-70-to-level-80-research-tasks-and-rewards/
- *   - XP curve:  https://pokemongoxp.com/raw-data/
- * All four agree on every XP figure, task and reward item below; where two secondary sources
- * used different item wording ("Premium Raid Pass" vs. "Premium Battle Pass") the name that
- * matches Pokemon GO's own established terminology (see pokemon-go/references/
- * progression-economy.md) was kept.
+ *   - Official:   https://pokemongo.com/news/pgo-leveling-update-details-2025
+ *                 (the level 50->80 cap raise, the 71-80 Level-Up Research requirement, and
+ *                 the avatar cosmetic reward on levels 71/73/75/77/79/80)
+ *   - Breakdown:  https://www.pockettactics.com/pokemon-go/level-requirements
+ *                 (full level 1-80 reward and XP-per-level table)
+ *   - Cross-check: https://digancy.com/pokemon-go-level-70-to-level-80-research-tasks-and-rewards/
+ *                 (independently confirms levels 60, 63, 69 and all of 70-80)
+ *   - Cross-check: https://www.theclick.gg/pokemon-go-level-requirements/
+ *                 (independently confirms cumulative XP at levels 5-70 in 5s)
+ *   - XP curve:   https://pokemongoxp.com/raw-data/
+ * The running total of every per-level XP delta below reproduces every cumulative figure
+ * theclick.gg and digancy report at levels 5, 10, 15, ..., 70 exactly — see the arithmetic
+ * check run when this file was built. Where two secondary sources used different item
+ * wording ("Premium Raid Pass" vs. "Premium Battle Pass") the name matching Pokemon GO's own
+ * established terminology (pokemon-go/references/progression-economy.md) was kept.
  *
- * Only levels 70-80 are covered, by design — level 70 is the last plain-XP level, and 71-80
- * are the newest, still-changing tier that also requires a Level-Up Research task. Below 70
- * the rewards are long-stable (mostly Potions and Berries) and not what this page is for.
- *
- * `xp` is the XP required FROM THE PREVIOUS LEVEL; `totalXp` is the cumulative XP to reach
- * that level. `tasks` is the Level-Up Research requirement (null for level 70, which has
- * none). `cosmetic` is the avatar item unlocked at that level, or null.
+ * `xp` is the XP required FROM THE PREVIOUS LEVEL (null for level 1, the starting level).
+ * `totalXp` is the cumulative XP to reach that level. `tasks` is the Level-Up Research
+ * requirement — only levels 71-80 have one. `cosmetic` is the avatar item unlocked at that
+ * level, or null. `rewards` is a list of { item, qty } — `item` is a display name, matched
+ * against the ICONS map in levels.js for its icon; an unmapped name falls back to a generic
+ * icon there rather than failing. `perks` is for the rare reward that isn't an item count at
+ * all (level 71's Lucky Friends chance).
  *
  * Re-verify this file whenever Niantic next changes the level cap, the reward list, or the
  * Level-Up Research tasks — none of that can be derived from the Game Master the way the
@@ -35,144 +40,317 @@
  */
 
 const LEVELS = [
-  {
-    level: 70, xp: 7250000, totalXp: 85853000, tasks: null, cosmetic: null,
-    rewards: [
-      '70 Ultra Balls', '60 Pinap Berries', '50 Max Potions', '25 Max Revives',
-      '6 Lucky Eggs', '3 Super Incubators', '6 Incense', '1 Master Ball', '+75 Item Storage',
-    ],
-  },
-  {
-    level: 71, xp: 8000000, totalXp: 93853000, cosmetic: 'Shoes',
+  { level: 1, xp: null, totalXp: 0, tasks: null, cosmetic: null, rewards: [] },
+  { level: 2, xp: 2500, totalXp: 2500, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Poké Ball', qty: 10 }, { item: 'Nanab Berry', qty: 5 }] },
+  { level: 3, xp: 3000, totalXp: 5500, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Poké Ball', qty: 10 }, { item: 'Nanab Berry', qty: 5 }] },
+  { level: 4, xp: 3500, totalXp: 9000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Poké Ball', qty: 10 }, { item: 'Nanab Berry', qty: 5 }] },
+  { level: 5, xp: 4000, totalXp: 13000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Poké Ball', qty: 15 }, { item: 'Potion', qty: 10 },
+      { item: 'Revive', qty: 5 }, { item: 'Incense', qty: 1 }] },
+  { level: 6, xp: 5000, totalXp: 18000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Poké Ball', qty: 10 }, { item: 'Potion', qty: 5 },
+      { item: 'Lure Module', qty: 1 }] },
+  { level: 7, xp: 6000, totalXp: 24000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Poké Ball', qty: 10 }, { item: 'Nanab Berry', qty: 5 }] },
+  { level: 8, xp: 7000, totalXp: 31000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Poké Ball', qty: 10 }, { item: 'Revive', qty: 5 }] },
+  { level: 9, xp: 8000, totalXp: 39000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Poké Ball', qty: 10 }, { item: 'Razz Berry', qty: 5 }] },
+  { level: 10, xp: 9000, totalXp: 48000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Poké Ball', qty: 20 }, { item: 'Razz Berry', qty: 10 },
+      { item: 'Potion', qty: 10 }, { item: 'Revive', qty: 10 }, { item: 'Lucky Egg', qty: 1 },
+      { item: 'Incubator', qty: 1 }, { item: 'Item Storage', qty: 25 }] },
+  { level: 11, xp: 10000, totalXp: 58000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Poké Ball', qty: 10 }, { item: 'Nanab Berry', qty: 5 }, { item: 'Potion', qty: 5 }] },
+  { level: 12, xp: 12000, totalXp: 70000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Poké Ball', qty: 10 }, { item: 'Razz Berry', qty: 5 }, { item: 'Revive', qty: 5 }] },
+  { level: 13, xp: 14000, totalXp: 84000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Poké Ball', qty: 10 }, { item: 'Nanab Berry', qty: 5 },
+      { item: 'Potion', qty: 5 }, { item: 'Golden Razz Berry', qty: 1 }] },
+  { level: 14, xp: 16000, totalXp: 100000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Great Ball', qty: 10 }, { item: 'Razz Berry', qty: 5 }, { item: 'Revive', qty: 5 }] },
+  { level: 15, xp: 18000, totalXp: 118000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Great Ball', qty: 15 }, { item: 'Razz Berry', qty: 5 },
+      { item: 'Revive', qty: 5 }, { item: 'Potion', qty: 5 }, { item: 'Star Piece', qty: 1 },
+      { item: 'Incubator', qty: 1 }, { item: 'Lure Module', qty: 1 }] },
+  { level: 16, xp: 21000, totalXp: 139000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Great Ball', qty: 10 }, { item: 'Razz Berry', qty: 5 }, { item: 'Super Potion', qty: 10 }] },
+  { level: 17, xp: 24500, totalXp: 163500, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Great Ball', qty: 10 }, { item: 'Pinap Berry', qty: 5 }, { item: 'Revive', qty: 5 }] },
+  { level: 18, xp: 28000, totalXp: 191500, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Great Ball', qty: 10 }, { item: 'Nanab Berry', qty: 5 }, { item: 'Super Potion', qty: 10 }] },
+  { level: 19, xp: 31500, totalXp: 223000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Great Ball', qty: 10 }, { item: 'Razz Berry', qty: 5 },
+      { item: 'Revive', qty: 5 }, { item: 'Fast TM', qty: 1 }] },
+  { level: 20, xp: 35000, totalXp: 258000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 20 }, { item: 'Pinap Berry', qty: 10 },
+      { item: 'Super Potion', qty: 20 }, { item: 'Revive', qty: 10 }, { item: 'Lucky Egg', qty: 1 },
+      { item: 'Incubator', qty: 1 }, { item: 'Incense', qty: 1 }, { item: 'Pokémon Storage', qty: 25 }] },
+  { level: 21, xp: 42000, totalXp: 300000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 10 }, { item: 'Nanab Berry', qty: 5 }, { item: 'Revive', qty: 5 }] },
+  { level: 22, xp: 49000, totalXp: 349000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 10 }, { item: 'Razz Berry', qty: 5 }, { item: 'Hyper Potion', qty: 10 }] },
+  { level: 23, xp: 56000, totalXp: 405000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 10 }, { item: 'Pinap Berry', qty: 5 }, { item: 'Revive', qty: 5 }] },
+  { level: 24, xp: 63000, totalXp: 468000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 10 }, { item: 'Nanab Berry', qty: 5 }, { item: 'Hyper Potion', qty: 10 }] },
+  { level: 25, xp: 70000, totalXp: 538000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 15 }, { item: 'Razz Berry', qty: 10 },
+      { item: 'Max Potion', qty: 20 }, { item: 'Revive', qty: 10 }, { item: 'Star Piece', qty: 1 },
+      { item: 'Incubator', qty: 1 }, { item: 'Lure Module', qty: 1 }, { item: 'Item Storage', qty: 25 }] },
+  { level: 26, xp: 83000, totalXp: 621000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 10 }, { item: 'Pinap Berry', qty: 5 }, { item: 'Max Potion', qty: 10 }] },
+  { level: 27, xp: 96000, totalXp: 717000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 10 }, { item: 'Nanab Berry', qty: 5 }, { item: 'Revive', qty: 5 }] },
+  { level: 28, xp: 109000, totalXp: 826000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 10 }, { item: 'Razz Berry', qty: 5 }, { item: 'Max Potion', qty: 10 }] },
+  { level: 29, xp: 122000, totalXp: 948000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 10 }, { item: 'Razz Berry', qty: 5 }, { item: 'Revive', qty: 5 }] },
+  { level: 30, xp: 135000, totalXp: 1083000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 30 }, { item: 'Pinap Berry', qty: 20 },
+      { item: 'Max Potion', qty: 30 }, { item: 'Max Revive', qty: 15 }, { item: 'Lucky Egg', qty: 2 },
+      { item: 'Incubator', qty: 2 }, { item: 'Incense', qty: 2 }, { item: 'Item Storage', qty: 100 }] },
+  { level: 31, xp: 158000, totalXp: 1241000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 10 }, { item: 'Nanab Berry', qty: 5 }, { item: 'Max Potion', qty: 10 }] },
+  { level: 32, xp: 181000, totalXp: 1422000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 10 }, { item: 'Razz Berry', qty: 5 }, { item: 'Max Revive', qty: 5 }] },
+  { level: 33, xp: 204000, totalXp: 1626000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 10 }, { item: 'Pinap Berry', qty: 5 }, { item: 'Max Potion', qty: 10 }] },
+  { level: 34, xp: 227000, totalXp: 1853000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 10 }, { item: 'Nanab Berry', qty: 5 }, { item: 'Max Revive', qty: 5 }] },
+  { level: 35, xp: 250000, totalXp: 2103000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 15 }, { item: 'Razz Berry', qty: 10 },
+      { item: 'Max Potion', qty: 20 }, { item: 'Max Revive', qty: 10 }, { item: 'Star Piece', qty: 1 },
+      { item: 'Incubator', qty: 1 }, { item: 'Lure Module', qty: 1 }, { item: 'Item Storage', qty: 50 }] },
+  { level: 36, xp: 290000, totalXp: 2393000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 10 }, { item: 'Pinap Berry', qty: 5 }, { item: 'Max Potion', qty: 10 }] },
+  { level: 37, xp: 330000, totalXp: 2723000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 10 }, { item: 'Nanab Berry', qty: 5 }, { item: 'Max Revive', qty: 5 }] },
+  { level: 38, xp: 370000, totalXp: 3093000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 10 }, { item: 'Razz Berry', qty: 5 }, { item: 'Max Potion', qty: 10 }] },
+  { level: 39, xp: 410000, totalXp: 3503000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 10 }, { item: 'Pinap Berry', qty: 5 }, { item: 'Max Revive', qty: 5 }] },
+  { level: 40, xp: 450000, totalXp: 3953000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 40 }, { item: 'Pinap Berry', qty: 30 },
+      { item: 'Max Potion', qty: 40 }, { item: 'Max Revive', qty: 20 }, { item: 'Lucky Egg', qty: 2 },
+      { item: 'Incubator', qty: 2 }, { item: 'Incense', qty: 2 }, { item: 'Elite Fast TM', qty: 1 },
+      { item: 'Pokémon Storage', qty: 50 }, { item: 'Item Storage', qty: 50 }] },
+  { level: 41, xp: 520000, totalXp: 4473000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 15 }, { item: 'Nanab Berry', qty: 10 },
+      { item: 'Max Potion', qty: 20 }, { item: 'Lucky Egg', qty: 1 }] },
+  { level: 42, xp: 590000, totalXp: 5063000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 15 }, { item: 'Razz Berry', qty: 10 },
+      { item: 'Max Revive', qty: 10 }, { item: 'Incubator', qty: 1 }] },
+  { level: 43, xp: 660000, totalXp: 5723000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 15 }, { item: 'Pinap Berry', qty: 10 },
+      { item: 'Max Potion', qty: 20 }, { item: 'Gift-holding space', qty: 5 }] },
+  { level: 44, xp: 730000, totalXp: 6453000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 15 }, { item: 'Nanab Berry', qty: 10 },
+      { item: 'Max Revive', qty: 10 }, { item: 'Incense', qty: 1 }] },
+  { level: 45, xp: 800000, totalXp: 7253000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 25 }, { item: 'Razz Berry', qty: 15 },
+      { item: 'Max Potion', qty: 30 }, { item: 'Max Revive', qty: 15 }, { item: 'Star Piece', qty: 1 },
+      { item: 'Incubator', qty: 1 }, { item: 'Lure Module', qty: 1 }, { item: 'Item Storage', qty: 50 }] },
+  { level: 46, xp: 900000, totalXp: 8153000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 15 }, { item: 'Pinap Berry', qty: 10 },
+      { item: 'Max Potion', qty: 20 }, { item: 'Star Piece', qty: 1 }] },
+  { level: 47, xp: 1000000, totalXp: 9153000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 15 }, { item: 'Nanab Berry', qty: 10 },
+      { item: 'Max Revive', qty: 20 }, { item: 'Postcard Storage', qty: 50 }] },
+  { level: 48, xp: 1100000, totalXp: 10253000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 15 }, { item: 'Razz Berry', qty: 10 },
+      { item: 'Max Potion', qty: 20 }, { item: 'Incubator', qty: 1 }] },
+  { level: 49, xp: 1200000, totalXp: 11453000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 15 }, { item: 'Pinap Berry', qty: 10 },
+      { item: 'Max Revive', qty: 20 }, { item: 'Lure Module', qty: 1 }] },
+  { level: 50, xp: 1300000, totalXp: 12753000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 50 }, { item: 'Pinap Berry', qty: 40 },
+      { item: 'Max Potion', qty: 50 }, { item: 'Max Revive', qty: 25 }, { item: 'Lucky Egg', qty: 3 },
+      { item: 'Incubator', qty: 3 }, { item: 'Incense', qty: 3 }, { item: 'Elite Charged TM', qty: 1 },
+      { item: 'Item Storage', qty: 75 }] },
+  { level: 51, xp: 1440000, totalXp: 14193000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 20 }, { item: 'Nanab Berry', qty: 15 },
+      { item: 'Max Potion', qty: 20 }, { item: 'Lucky Egg', qty: 1 }] },
+  { level: 52, xp: 1580000, totalXp: 15773000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 20 }, { item: 'Razz Berry', qty: 15 },
+      { item: 'Max Revive', qty: 10 }, { item: 'Incubator', qty: 1 }] },
+  { level: 53, xp: 1720000, totalXp: 17493000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 20 }, { item: 'Pinap Berry', qty: 15 },
+      { item: 'Max Potion', qty: 20 }, { item: 'Gift-holding space', qty: 5 }] },
+  { level: 54, xp: 1860000, totalXp: 19353000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 20 }, { item: 'Nanab Berry', qty: 15 },
+      { item: 'Max Revive', qty: 10 }, { item: 'Incense', qty: 1 }] },
+  { level: 55, xp: 2000000, totalXp: 21353000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 30 }, { item: 'Razz Berry', qty: 20 },
+      { item: 'Max Potion', qty: 30 }, { item: 'Max Revive', qty: 15 }, { item: 'Star Piece', qty: 2 },
+      { item: 'Lure Module', qty: 2 }, { item: 'Incubator', qty: 2 }, { item: 'Pokémon Storage', qty: 25 },
+      { item: 'Item Storage', qty: 50 }] },
+  { level: 56, xp: 2200000, totalXp: 23553000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 20 }, { item: 'Pinap Berry', qty: 15 },
+      { item: 'Max Potion', qty: 20 }, { item: 'Star Piece', qty: 1 }] },
+  { level: 57, xp: 2400000, totalXp: 25953000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 20 }, { item: 'Nanab Berry', qty: 15 },
+      { item: 'Max Revive', qty: 10 }, { item: 'Postcard Storage', qty: 50 }] },
+  { level: 58, xp: 2600000, totalXp: 28553000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 20 }, { item: 'Razz Berry', qty: 15 },
+      { item: 'Max Potion', qty: 20 }, { item: 'Incubator', qty: 1 }] },
+  { level: 59, xp: 2800000, totalXp: 31353000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 20 }, { item: 'Pinap Berry', qty: 15 },
+      { item: 'Max Revive', qty: 10 }, { item: 'Lure Module', qty: 1 }] },
+  { level: 60, xp: 3000000, totalXp: 34353000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 60 }, { item: 'Pinap Berry', qty: 50 },
+      { item: 'Max Potion', qty: 50 }, { item: 'Max Revive', qty: 25 }, { item: 'Lucky Egg', qty: 4 },
+      { item: 'Incubator', qty: 4 }, { item: 'Incense', qty: 4 }, { item: 'Pokémon Storage', qty: 50 },
+      { item: 'Item Storage', qty: 75 }] },
+  { level: 61, xp: 3350000, totalXp: 37703000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 20 }, { item: 'Nanab Berry', qty: 15 },
+      { item: 'Max Potion', qty: 10 }, { item: 'Lucky Egg', qty: 1 }] },
+  { level: 62, xp: 3700000, totalXp: 41403000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 20 }, { item: 'Razz Berry', qty: 15 },
+      { item: 'Max Revive', qty: 10 }, { item: 'Incubator', qty: 1 }] },
+  { level: 63, xp: 4050000, totalXp: 45453000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 20 }, { item: 'Pinap Berry', qty: 15 },
+      { item: 'Max Potion', qty: 20 }, { item: 'Gift-holding space', qty: 5 }] },
+  { level: 64, xp: 4400000, totalXp: 49853000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 20 }, { item: 'Nanab Berry', qty: 15 },
+      { item: 'Max Revive', qty: 10 }, { item: 'Incense', qty: 1 }] },
+  { level: 65, xp: 4750000, totalXp: 54603000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 30 }, { item: 'Razz Berry', qty: 15 },
+      { item: 'Max Potion', qty: 30 }, { item: 'Max Revive', qty: 15 }, { item: 'Star Piece', qty: 3 },
+      { item: 'Incubator', qty: 3 }, { item: 'Lure Module', qty: 3 }, { item: 'Item Storage', qty: 50 }] },
+  { level: 66, xp: 5250000, totalXp: 59853000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 20 }, { item: 'Pinap Berry', qty: 15 },
+      { item: 'Max Potion', qty: 20 }, { item: 'Star Piece', qty: 1 }] },
+  { level: 67, xp: 5750000, totalXp: 65603000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 20 }, { item: 'Nanab Berry', qty: 15 },
+      { item: 'Max Revive', qty: 10 }, { item: 'Postcard Storage', qty: 50 }] },
+  { level: 68, xp: 6250000, totalXp: 71853000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 20 }, { item: 'Razz Berry', qty: 15 },
+      { item: 'Max Potion', qty: 20 }, { item: 'Incubator', qty: 1 }] },
+  { level: 69, xp: 6750000, totalXp: 78603000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 20 }, { item: 'Pinap Berry', qty: 15 },
+      { item: 'Max Revive', qty: 10 }, { item: 'Lure Module', qty: 1 }] },
+  { level: 70, xp: 7250000, totalXp: 85853000, tasks: null, cosmetic: null,
+    rewards: [{ item: 'Ultra Ball', qty: 70 }, { item: 'Pinap Berry', qty: 60 },
+      { item: 'Max Potion', qty: 50 }, { item: 'Max Revive', qty: 25 }, { item: 'Lucky Egg', qty: 6 },
+      { item: 'Super Incubator', qty: 3 }, { item: 'Incense', qty: 6 }, { item: 'Master Ball', qty: 1 },
+      { item: 'Item Storage', qty: 75 }] },
+  { level: 71, xp: 8000000, totalXp: 93853000, cosmetic: 'Shoes',
     tasks: [
       'Earn 15 Platinum medals',
       'Power up a Legendary or Mythical Pokémon 20 times',
       'Make 999 Nice Throws',
       'Catch 100 Pokémon in a single day',
     ],
-    rewards: [
-      '30 Ultra Balls', '25 Nanab Berries', '20 Max Potions', '1 Premium Raid Pass',
-      '1 Rare Candy XL', 'An increased chance of becoming Lucky Friends with trainers '
-        + "you've reached a friendship milestone with",
-    ],
+    rewards: [{ item: 'Ultra Ball', qty: 30 }, { item: 'Nanab Berry', qty: 25 },
+      { item: 'Max Potion', qty: 20 }, { item: 'Premium Raid Pass', qty: 1 },
+      { item: 'Rare Candy XL', qty: 1 }],
+    perks: ["An increased chance of becoming Lucky Friends with trainers you've reached a friendship milestone with"],
   },
-  {
-    level: 72, xp: 8750000, totalXp: 102603000, cosmetic: null,
+  { level: 72, xp: 8750000, totalXp: 102603000, cosmetic: null,
     tasks: [
       'Earn 20 Platinum medals',
       'Complete a Route 7 days in a row',
       'Use 200 super-effective Charged Attacks',
       'Earn 1,000,000 Stardust',
     ],
-    rewards: [
-      '30 Ultra Balls', '25 Razz Berries', '10 Max Revives', '1 Premium Raid Pass',
-      '1 Rare Candy XL', '1 Lucky Egg',
-    ],
+    rewards: [{ item: 'Ultra Ball', qty: 30 }, { item: 'Razz Berry', qty: 25 },
+      { item: 'Max Revive', qty: 10 }, { item: 'Premium Raid Pass', qty: 1 },
+      { item: 'Rare Candy XL', qty: 1 }, { item: 'Lucky Egg', qty: 1 }],
   },
-  {
-    level: 73, xp: 9500000, totalXp: 112103000, cosmetic: 'Shades',
+  { level: 73, xp: 9500000, totalXp: 112103000, cosmetic: 'Shades',
     tasks: [
       'Earn 25 Platinum medals',
       'Purify 100 Shadow Pokémon',
       'Power up 3 Pokémon to their max CP',
       'Win 30 Raids',
     ],
-    rewards: [
-      '30 Ultra Balls', '25 Pinap Berries', '20 Max Potions', '1 Premium Raid Pass',
-      '1 Rare Candy XL', '+5 Gift-holding space',
-    ],
+    rewards: [{ item: 'Ultra Ball', qty: 30 }, { item: 'Pinap Berry', qty: 25 },
+      { item: 'Max Potion', qty: 20 }, { item: 'Premium Raid Pass', qty: 1 },
+      { item: 'Rare Candy XL', qty: 1 }, { item: 'Gift-holding space', qty: 5 }],
   },
-  {
-    level: 74, xp: 10250000, totalXp: 122353000, cosmetic: null,
+  { level: 74, xp: 10250000, totalXp: 122353000, cosmetic: null,
     tasks: [
       'Earn 30 Platinum medals',
       'Level up a Max Move 20 times',
       'Walk 200 km',
       'Complete 250 Field Research tasks',
     ],
-    rewards: [
-      '30 Ultra Balls', '25 Nanab Berries', '10 Max Revives', '1 Premium Raid Pass',
-      '1 Rare Candy XL', '1 Egg Incubator', '+50 Postcard storage',
-    ],
+    rewards: [{ item: 'Ultra Ball', qty: 30 }, { item: 'Nanab Berry', qty: 25 },
+      { item: 'Max Revive', qty: 10 }, { item: 'Premium Raid Pass', qty: 1 },
+      { item: 'Rare Candy XL', qty: 1 }, { item: 'Incubator', qty: 1 },
+      { item: 'Postcard Storage', qty: 50 }],
   },
-  {
-    level: 75, xp: 11000000, totalXp: 133353000, cosmetic: 'Pants',
+  { level: 75, xp: 11000000, totalXp: 133353000, cosmetic: 'Pants',
     tasks: [
       'Earn 34 Platinum medals',
       'Make 999 Great Throws',
       'Hatch 75 Eggs',
       'Send 500 Gifts to friends',
     ],
-    rewards: [
-      '50 Ultra Balls', '35 Razz Berries', '30 Max Potions', '15 Max Revives',
-      '5 Star Pieces', '2 Super Incubators', '5 Lure Modules', '800 Max Particles',
-      '+25 Pokémon storage',
-    ],
+    rewards: [{ item: 'Ultra Ball', qty: 50 }, { item: 'Razz Berry', qty: 35 },
+      { item: 'Max Potion', qty: 30 }, { item: 'Max Revive', qty: 15 }, { item: 'Star Piece', qty: 5 },
+      { item: 'Super Incubator', qty: 2 }, { item: 'Lure Module', qty: 5 },
+      { item: 'Max Particles', qty: 800 }, { item: 'Pokémon Storage', qty: 25 }],
   },
-  {
-    level: 76, xp: 12000000, totalXp: 145353000, cosmetic: null,
+  { level: 76, xp: 12000000, totalXp: 145353000, cosmetic: null,
     tasks: [
       'Earn 38 Platinum medals',
       'Defeat 100 Team GO Rocket Grunts',
       'Walk 300 km',
       'Catch 200 Pokémon in a single day',
     ],
-    rewards: [
-      '30 Ultra Balls', '25 Pinap Berries', '20 Max Potions', '1 Premium Raid Pass',
-      '1 Rare Candy XL', '1 Lucky Egg',
-    ],
+    rewards: [{ item: 'Ultra Ball', qty: 30 }, { item: 'Pinap Berry', qty: 25 },
+      { item: 'Max Potion', qty: 20 }, { item: 'Premium Raid Pass', qty: 1 },
+      { item: 'Rare Candy XL', qty: 1 }, { item: 'Lucky Egg', qty: 1 }],
   },
-  {
-    level: 77, xp: 13000000, totalXp: 158353000, cosmetic: 'Pose',
+  { level: 77, xp: 13000000, totalXp: 158353000, cosmetic: 'Pose',
     tasks: [
       'Earn 41 Platinum medals',
       'Win 100 Max Battles',
       'Power up 7 Pokémon to their max CP',
       'Make 10 trades with Pokémon caught at least 300 km apart',
     ],
-    rewards: [
-      '30 Ultra Balls', '25 Nanab Berries', '10 Max Revives', '1 Premium Raid Pass',
-      '1 Rare Candy XL', '1 Egg Incubator', '+50 Postcard storage',
-    ],
+    rewards: [{ item: 'Ultra Ball', qty: 30 }, { item: 'Nanab Berry', qty: 25 },
+      { item: 'Max Revive', qty: 10 }, { item: 'Premium Raid Pass', qty: 1 },
+      { item: 'Rare Candy XL', qty: 1 }, { item: 'Incubator', qty: 1 },
+      { item: 'Postcard Storage', qty: 50 }],
   },
-  {
-    level: 78, xp: 14000000, totalXp: 172353000, cosmetic: null,
+  { level: 78, xp: 14000000, totalXp: 172353000, cosmetic: null,
     tasks: [
       'Earn 44 Platinum medals',
       'Earn 400 hearts with your buddy',
       'Walk 400 km',
       'Complete 500 Field Research tasks',
     ],
-    rewards: [
-      '30 Ultra Balls', '25 Razz Berries', '20 Max Potions', '1 Premium Raid Pass',
-      '1 Rare Candy XL', '+75 Pokémon storage',
-    ],
+    rewards: [{ item: 'Ultra Ball', qty: 30 }, { item: 'Razz Berry', qty: 25 },
+      { item: 'Max Potion', qty: 20 }, { item: 'Premium Raid Pass', qty: 1 },
+      { item: 'Rare Candy XL', qty: 1 }, { item: 'Pokémon Storage', qty: 75 }],
   },
-  {
-    level: 79, xp: 15000000, totalXp: 187353000, cosmetic: 'Hairstyle (Short) and Hairstyle (Long)',
+  { level: 79, xp: 15000000, totalXp: 187353000, cosmetic: 'Hairstyle (Short) and Hairstyle (Long)',
     tasks: [
       'Earn 47 Platinum medals',
       'Defeat a Team GO Rocket Leader 30 times',
       'Obtain 50 Lucky Pokémon in trades',
       'Hatch 100 Eggs',
     ],
-    rewards: [
-      '30 Ultra Balls', '25 Pinap Berries', '10 Max Revives', '1 Premium Raid Pass',
-      '1 Rare Candy XL',
-    ],
+    rewards: [{ item: 'Ultra Ball', qty: 30 }, { item: 'Pinap Berry', qty: 25 },
+      { item: 'Max Revive', qty: 10 }, { item: 'Premium Raid Pass', qty: 1 },
+      { item: 'Rare Candy XL', qty: 1 }],
   },
-  {
-    level: 80, xp: 16000000, totalXp: 203353000, cosmetic: 'Jacket',
+  { level: 80, xp: 16000000, totalXp: 203353000, cosmetic: 'Jacket',
     tasks: [
       'Earn 50 Platinum medals',
       'Win 80 Trainer Battles in the GO Battle League',
       'Make 999 Excellent Throws',
       'Win 80 Raids',
     ],
-    rewards: [
-      '80 Ultra Balls', '70 Pinap Berries', '50 Max Potions', '25 Max Revives',
-      '7 Lucky Eggs', '5 Super Incubators', '7 Incense', '1 Max Mushroom',
-      '+100 Item Storage', '+100 Pokémon storage',
-    ],
+    rewards: [{ item: 'Ultra Ball', qty: 80 }, { item: 'Pinap Berry', qty: 70 },
+      { item: 'Max Potion', qty: 50 }, { item: 'Max Revive', qty: 25 }, { item: 'Lucky Egg', qty: 7 },
+      { item: 'Super Incubator', qty: 5 }, { item: 'Incense', qty: 7 }, { item: 'Max Mushroom', qty: 1 },
+      { item: 'Item Storage', qty: 100 }, { item: 'Pokémon Storage', qty: 100 }],
   },
 ];

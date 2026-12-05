@@ -428,11 +428,26 @@ regenerate:**
 
 ### Trainer Levels
 
-`levels.html` lists the reward and the Level-Up Research condition for trainer levels **70
-through 80 only** — the tier added when the level cap rose from 50 to 80 on 15 October 2025
-(see `pokemon-go/references/progression-economy.md`), where every level from 71 on needs a
-research task as well as XP. Below 70 has been stable for years and is mostly Potions and
-Berries — not what this page is for.
+`levels.html` is a vertical timeline — a rail of dots and connecting line, oldest level at the
+top — of every trainer level reward, **1 through 80**. Levels 71-80 additionally carry the
+Level-Up Research condition that tier needs on top of XP (the level cap rose from 50 to 80 on
+15 October 2025, see `pokemon-go/references/progression-economy.md`).
+
+**Every level is always on screen; there is no filter and nothing collapses.** An earlier
+version of this page covered only levels 70-80 and separately collapsed "passed" levels behind
+a disclosure — both read as the page having no data at all for a trainer below level 70, which
+is most trainers, and the owner corrected both in the same round of feedback. Setting a current
+level only adds a highlighted dot/border to that one entry and scrolls it into view on load; it
+never hides a level in either direction.
+
+**Rewards render as icon tiles, not a sentence.** `rewardTile()` in `levels.js` draws one tile
+per `{item, qty}` entry from the data — an emoji standing in for game art (there is no item-icon
+asset pipeline on this site, and hotlinking ~30 unverified icon URLs is its own failure mode,
+the same one `check_sprites()` in `scripts/bulbapedia.py` exists to catch for Pokémon art), a
+`+qty` badge overlapping its corner, and the item's name underneath — the badge alone is
+ambiguous (+3 of *what*), so the label stays. `ICONS` in `levels.js` is the name-to-emoji map;
+an unmapped name falls back to a generic gift box rather than failing, so a new item added to
+`level-data.js` degrades instead of breaking the page.
 
 **`web/level-data.js` is hand-written, not generated, and that is deliberate.** Unlike the
 Mega/Dynamax/Evolutions data files there is no wiki `action=raw` endpoint to parse
@@ -440,8 +455,13 @@ deterministically here: both wikis that carry this table (Bulbapedia, the Pokém
 wiki) sit behind the same Cloudflare challenge `scripts/bulbapedia.py` already documents, so a
 scraper would have nothing to fetch. It follows `web/data.js`'s convention instead — entered by
 hand, cross-checked against multiple agreeing sources, with those sources and the verification
-date recorded in the header. Re-verify it against fresh sources whenever Niantic next changes
-the cap, the reward list, or the research tasks; never extend it from memory.
+date recorded in the header. The levels 1-69 figures were cross-checked two ways: one source's
+per-level XP deltas were summed and checked against two other sources' cumulative totals at
+every multiple of 5, and a reward list was independently confirmed against a second source at
+three spot-checked levels (60, 63, 69) — the same "two sources, never one" standard
+`scripts/check_serebii.py` applies to the Mega/Dynamax roster. Re-verify against fresh sources
+whenever Niantic next changes the cap, the reward list, or the research tasks; never extend it
+from memory.
 
 It is not a catch-list tracker — nothing on it is ticked, so it carries no `data-tracker` and
 no full sign-in gate, same reasoning as the events and Deal Check pages. The one piece of
@@ -450,15 +470,8 @@ account state it has, **the trainer's current level**, asks for sign-in itself i
 page that otherwise needs no account. It is saved as a new top-level `level` field on the same
 `users/{uid}` document the catch lists and reminders already use (see `store.js`'s
 `Store.setLevel`/`Store.level`) — no Firestore rules change was needed, since `firestore.rules`
-already covers the whole document.
-
-Setting a level does three things, all computed client-side at render time against the fixed
-70-80 table: the matching card is marked `.lvcard.current` and scrolled into view on load;
-every level below it moves into a `<details>` element headed "Levels you've already passed",
-collapsed by default (native disclosure, so no manual `hidden`-toggling is needed); and every
-level at or above it stays visible, same as when no level is set at all. A trainer below level
-70 correctly sees nothing collapsed — the input accepts their real level (1-80), not a value
-clamped to this page's own range.
+already covers the whole document. The input accepts the trainer's real level, 1-80, not a
+value clamped to the 71-80 research-task tier.
 
 ### Free tier is the budget
 
