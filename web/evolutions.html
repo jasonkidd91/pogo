@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="stylesheet" href="styles.css">
 </head>
-<body data-tracker>
+<body data-tracker class="evolutions">
 <div class="wrap">
   <header class="hero">
     <p class="eyebrow">Collection</p>
@@ -235,9 +235,9 @@ function isTimeActive(e) {
  * future per-card DOM tweak — only has one call site to update. */
 function cardFor(e) {
   const card = UI.monCard(e, { badges: badgesFor(e), sub: 'Evolves from ' + e.from });
-  // Already caught: nothing left to act on, so no flash — the highlight means "you could
-  // evolve this right now", not "this condition exists".
-  if (isTimeActive(e) && !Store.has(e.key)) {
+  // Shown on a caught card too (feedback) — the condition being active right now is a fact
+  // about the clock, not about whether this one's been ticked off yet.
+  if (isTimeActive(e)) {
     card.classList.add('time-active');
     card.title = 'This condition is active right now on your device’s clock ' +
       '(approximate: Pokémon GO follows real sunrise/sunset, not a fixed 6am–18pm split).';

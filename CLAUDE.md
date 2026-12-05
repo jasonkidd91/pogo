@@ -413,13 +413,16 @@ regenerate:**
   location") rather than in a separate control, since `remind.js` owns the wording template.
 - **The "active right now" card glow.** Any Day/Night-conditioned card (not Full Moon, not
   Upside-Down, not Dusk — those aren't a simple clock-half split) gets a pulsing box-shadow
-  glow (`.card.time-active`, lavender `--super`, a brisk 1.3s cycle) when it matches the
+  glow (`.card.time-active`, lavender `--super`, a brisk 1s cycle) when it matches the
   device's **clock**, a deliberate 6am–6pm approximation of Pokémon GO's own
-  real-sunrise/sunset day-night cycle, stated as such in the card's tooltip. Two iterations
+  real-sunrise/sunset day-night cycle, stated as such in the card's tooltip. Three iterations
   to get here: a border highlight first (read as "selected"/"queued"), then a diagonal shine
-  sweep (too slow to register as "glowing"). Never applied
-  to an already-caught card — the pulse means "you could evolve this right now", not "this
-  condition exists". Respects `prefers-reduced-motion`.
+  sweep (too slow to register as "glowing"), then the cycle sped up from 1.3s to 1s. Shown on
+  an already-caught card too (feedback) — the condition being active is a fact about the
+  clock, not about whether this one's been ticked off. Respects `prefers-reduced-motion`.
+  **The caught-state green border is also turned off on this page specifically**
+  (`body.evolutions .card.caught`), per the owner's call that it wasn't adding anything here
+  — `.card.caught`'s own rule is untouched, so Megas/Dynamax keep it.
 
 ### Free tier is the budget
 
