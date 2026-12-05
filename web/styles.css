@@ -225,7 +225,7 @@ button.time.on.armed { color: var(--e200); border-color: var(--e200); border-sty
   cursor: pointer;
   transition: border-color .15s, background .15s, transform .12s;
 }
-.card:hover { border-color: var(--accent); transform: translateY(-1px); }
+.card:hover { transform: translateY(-1px); }
 .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .card.caught { background: var(--surface-2); border-color: rgba(52,211,153,.4); }
 .card.caught .name, .card.caught .meta { opacity: .5; }
@@ -936,7 +936,7 @@ a.rname:hover { color: var(--accent); }
   text-decoration: none; color: inherit;
   transition: border-color .15s, background .15s, transform .12s;
 }
-.scard:hover { border-color: var(--accent); transform: translateY(-1px); }
+.scard:hover { transform: translateY(-1px); }
 .scard:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .scard img {
   width: 68px; height: 68px; flex: 0 0 68px;
