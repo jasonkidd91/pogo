@@ -42,7 +42,7 @@
  *   .tag-cond                                              10px      evolutions.html condition badges
  *   .queuebtn                                              10px      evolutions.html "planning to evolve next" toggle
  *   .remindbtn                                             10px      evolutions.html Remind me (Ursaluna only)
- *   .card.time-active                                                evolutions.html "matches your clock right now" shine sweep
+ *   .card.time-active                                                evolutions.html "matches your clock right now" glow
  *   .etype / .gtag / .ctag                                 events page labels
  *
  * Add a component here only together with the function in ui.js that renders it.
@@ -232,28 +232,21 @@ button.time.on.armed { color: var(--e200); border-color: var(--e200); border-sty
 .card.caught .name { text-decoration: line-through; }
 
 /* evolutions.html: a Day/Night condition that matches the device's clock right now (never
-   set on a caught card — see cardFor()). A diagonal shine sweep, not a border or box-shadow
-   pulse: a highlighted border reads as "selected" or "queued" on this page, which already
-   uses an outline for focus and a filled border for caught — the shine is a card telling you
-   something about ITSELF, not a selection state. `overflow: hidden` on only this state keeps
-   the sweep inside the card's own rounded corners, clipped without affecting any other card.
-   WCAG's "no more than three flashes a second" is about seizure risk; a 2.6s sweep is nowhere
-   near that, but prefers-reduced-motion still turns it off outright below. */
-.card.time-active { position: relative; overflow: hidden; }
-.card.time-active::after {
-  content: ''; position: absolute; top: 0; left: -60%;
-  width: 55%; height: 100%; pointer-events: none;
-  background: linear-gradient(100deg,
-    transparent 20%, rgba(255,255,255,.5) 45%, rgba(255,255,255,.85) 50%,
-    rgba(255,255,255,.5) 55%, transparent 80%);
-  animation: shine-sweep 2.6s ease-in-out infinite;
-}
-@keyframes shine-sweep {
-  0%, 15% { left: -60%; }
-  65%, 100% { left: 115%; }
+   set on a caught card — see cardFor()). A soft box-shadow GLOW, deliberately not a
+   border-color change: a highlighted border reads as "selected" or "queued" on this page
+   (feedback after the first attempt), and a blurred halo outside the card's own edge doesn't
+   carry that meaning the way an outline does. --super (lavender) rather than --accent (blue,
+   already hover/focus) or --e200 (amber, already "armed"/Queue) so it doesn't collide with
+   either. A brisk 1.3s cycle — a slower one read as sluggish. WCAG's "no more than three
+   flashes a second" is about seizure risk and this is nowhere near it, but
+   prefers-reduced-motion still turns the animation off outright below. */
+.card.time-active { animation: time-glow 1.3s ease-in-out infinite; }
+@keyframes time-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(167,139,250,0); }
+  50% { box-shadow: 0 0 16px 3px rgba(167,139,250,.6); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .card.time-active::after { content: none; }
+  .card.time-active { animation: none; box-shadow: 0 0 10px 2px rgba(167,139,250,.5); }
 }
 
 .card img {
