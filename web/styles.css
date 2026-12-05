@@ -42,7 +42,7 @@
  *   .tag-cond                                              10px      evolutions.html condition badges
  *   .queuebtn                                              10px      evolutions.html "planning to evolve next" toggle
  *   .remindbtn                                             10px      evolutions.html Remind me (Ursaluna only)
- *   .card.time-active                                                evolutions.html "matches your clock right now" pulse
+ *   .card.time-active                                                evolutions.html "matches your clock right now" shine sweep
  *   .etype / .gtag / .ctag                                 events page labels
  *
  * Add a component here only together with the function in ui.js that renders it.
@@ -232,17 +232,28 @@ button.time.on.armed { color: var(--e200); border-color: var(--e200); border-sty
 .card.caught .name { text-decoration: line-through; }
 
 /* evolutions.html: a Day/Night condition that matches the device's clock right now (never
-   set on a caught card — see cardFor()). A slow border/shadow pulse, not an opacity flash:
-   WCAG's "no more than three flashes a second" is about seizure risk, and this is nowhere
-   near that threshold, but there's no reason to get close when a slow glow reads just as
-   clearly as "active now". Respects prefers-reduced-motion below. */
-.card.time-active { border-color: var(--accent); animation: time-pulse 2.4s ease-in-out infinite; }
-@keyframes time-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(91,140,255,.35); }
-  50% { box-shadow: 0 0 0 5px rgba(91,140,255,0); }
+   set on a caught card — see cardFor()). A diagonal shine sweep, not a border or box-shadow
+   pulse: a highlighted border reads as "selected" or "queued" on this page, which already
+   uses an outline for focus and a filled border for caught — the shine is a card telling you
+   something about ITSELF, not a selection state. `overflow: hidden` on only this state keeps
+   the sweep inside the card's own rounded corners, clipped without affecting any other card.
+   WCAG's "no more than three flashes a second" is about seizure risk; a 2.6s sweep is nowhere
+   near that, but prefers-reduced-motion still turns it off outright below. */
+.card.time-active { position: relative; overflow: hidden; }
+.card.time-active::after {
+  content: ''; position: absolute; top: 0; left: -60%;
+  width: 55%; height: 100%; pointer-events: none;
+  background: linear-gradient(100deg,
+    transparent 20%, rgba(255,255,255,.5) 45%, rgba(255,255,255,.85) 50%,
+    rgba(255,255,255,.5) 55%, transparent 80%);
+  animation: shine-sweep 2.6s ease-in-out infinite;
+}
+@keyframes shine-sweep {
+  0%, 15% { left: -60%; }
+  65%, 100% { left: 115%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .card.time-active { animation: none; box-shadow: 0 0 0 2px rgba(91,140,255,.45); }
+  .card.time-active::after { content: none; }
 }
 
 .card img {

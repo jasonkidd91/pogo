@@ -411,10 +411,13 @@ regenerate:**
   single instant to hang ntfy's day-before/15-minute/start-of triple on. The honesty caveat
   rides in the reminder's own name/note text ("approx.", "exact timing varies by your
   location") rather than in a separate control, since `remind.js` owns the wording template.
-- **The "active right now" card pulse.** Any Day/Night-conditioned card (not Full Moon, not
-  Upside-Down, not Dusk — those aren't a simple clock-half split) gets a slow border pulse
-  when it matches the device's **clock**, a deliberate 6am–6pm approximation of Pokémon GO's
-  own real-sunrise/sunset day-night cycle, stated as such in the card's tooltip. Never applied
+- **The "active right now" card shine.** Any Day/Night-conditioned card (not Full Moon, not
+  Upside-Down, not Dusk — those aren't a simple clock-half split) gets a diagonal shine sweep
+  (`.card.time-active`, `::after` + `overflow: hidden`) when it matches the device's
+  **clock**, a deliberate 6am–6pm approximation of Pokémon GO's own real-sunrise/sunset
+  day-night cycle, stated as such in the card's tooltip. Deliberately not a border or
+  box-shadow highlight — that already means "selected"/"queued" elsewhere on this page — the
+  shine is the card saying something about itself. Never applied
   to an already-caught card — the pulse means "you could evolve this right now", not "this
   condition exists". Respects `prefers-reduced-motion`.
 
