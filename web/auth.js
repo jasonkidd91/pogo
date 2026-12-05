@@ -57,6 +57,8 @@ const Auth = (() => {
   let unsub = null;      // detach for the current onSnapshot
   let pending = null;    // keys waiting to be written, or null when clean
   let timer = null;
+  let pendingQueued = null;  // same, for the "planning to evolve next" queue
+  let timerQueued = null;
 
   /* ---------- persistence ---------- */
 
@@ -77,6 +79,30 @@ const Auth = (() => {
       // Offline writes are held by the SDK and replayed, so this is a real failure.
       console.error('[auth] could not save progress', err);
       pending = keys;
+    }
+  }
+
+  /**
+   * Same debounce as queue()/flush() above, on its own field — a deliberate duplicate rather
+   * than teaching queue()/flush() which field to write. `caught` and `queued` are independent
+   * and merge separately, same reasoning as saveNow() below.
+   */
+  function saveQueued(keys) {
+    pendingQueued = keys;
+    clearTimeout(timerQueued);
+    timerQueued = setTimeout(flushQueued, FLUSH_MS);
+  }
+
+  async function flushQueued() {
+    clearTimeout(timerQueued);
+    if (!pendingQueued || !ref) return;
+    const keys = pendingQueued;
+    pendingQueued = null;
+    try {
+      await fb.setDoc(ref, { queued: keys, updatedAt: fb.serverTimestamp() }, { merge: true });
+    } catch (err) {
+      console.error('[auth] could not save queue', err);
+      pendingQueued = keys;
     }
   }
 
@@ -164,7 +190,7 @@ const Auth = (() => {
     // Always let the account be chosen — shared devices are common for this.
     fb.provider.setCustomParameters({ prompt: 'select_account' });
 
-    Store._install({ save: queue, saveNow });
+    Store._install({ save: queue, saveQueued, saveNow });
 
     auth.onAuthStateChanged(fb.auth, (user) => {
       if (unsub) { unsub(); unsub = null; }

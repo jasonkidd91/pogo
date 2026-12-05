@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Special Evolutions — Pokémon GO evolutions that need more than candy</title>
+<meta name="description" content="Every Pokémon GO evolution that needs a buddy walk, a lure module, a time of day, a research task, an evolution item or a gender lock — computed from the game's own data, not a scraped list.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%2714%27 fill=%27%235b8cff%27/%3E%3Cpath d=%27M2 16h28%27 stroke=%27%230f1219%27 stroke-width=%273%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%275%27 fill=%27%230f1219%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%272.5%27 fill=%27%23e8ecf4%27/%3E%3C/svg%3E">
+<!-- auth.js pulls the Firebase SDK from here; warm the connection during parse. -->
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-tracker>
+<div class="wrap">
+  <header class="hero">
+    <p class="eyebrow">Collection</p>
+    <h1>Special Evolutions</h1>
+    <p class="sub">
+      Every Pokémon GO evolution that needs more than plain candy — a buddy walk, a lure
+      module, a time of day, a research task, an evolution item or a gender lock. Computed
+      from the game's own data file, not a scraped checklist. Ticks are saved to your Google
+      account and shared with the rest of the site.
+    </p>
+  </header>
+
+  <div class="summary"></div>
+
+  <main id="list"></main>
+
+  <footer>
+    <strong id="count-note"></strong>
+    <p>
+      Every condition shown is read straight from the Pokémon GO Game Master's own
+      <code>evolutionBranch</code> data — the same structured fields the game client itself
+      uses to decide whether your Eevee can become an Espeon right now. Nothing here is typed
+      out from memory or scraped from a tier-list site.
+      <strong>Evolution item</strong> covers stones and similar one-time items (Sun Stone,
+      Metal Coat, King's Rock, Sinnoh/Unova Stone…). <strong>Research task</strong> covers a
+      catch/defeat/raid/throw/incense count read from the evolution's own quest template, not
+      a composed sentence. <strong>Buddy</strong> covers walking distance and Buddy Affection.
+    </p>
+    <p>
+      <strong>Match: Whole family</strong> widens the search to a Pokémon's whole evolution
+      line, the same as the Mega and Dynamax pages — the families come from the game's own
+      data file, not a hand-typed list.
+    </p>
+    <div class="srcs">
+      <span>Computed from</span>
+      <span>Pokémon GO Game Master (PokeMiners / alexelgt mirrors)</span>
+      <span>· no Bulbapedia dependency</span>
+    </div>
+  </footer>
+</div>
+
+<script src="ui.js"></script>
+<script src="store.js"></script>
+<script src="auth.js"></script>
+<script src="promos.js"></script>
+<script src="promo-data.js"></script>
+<script src="evolution-data.js"></script>
+<script>
+UI.summary('.summary', {
+  stats: [
+    { id: 's-have', label: 'Collected', tone: 'ok' },
+    { id: 's-need', label: 'Still needed', tone: 'hl' },
+    { id: 's-queued', label: 'Planned' },
+  ],
+  bar: true,
+  search: { placeholder: 'Search a Pokémon…', label: 'Search Special Evolutions' },
+  reset: true,
+  filters: [
+    UI.STATUS_FILTER,
+    UI.FAMILY_FILTER,
+    { label: 'Condition', group: 'cond', options: [
+      ['all', 'Any'], ['event', 'Time & events'], ['buddy', 'Buddy'], ['lure', 'Lure Module'],
+      ['quest', 'Research task'], ['item', 'Evolution item'], ['gender', 'Gender-locked']] },
+    // Independent of Status: a Pokémon can be queued and not-yet-caught at once, so this
+    // is its own chip row rather than a fourth option mixed into UI.STATUS_FILTER.
+    { label: 'Queue', group: 'queue', options: [['all', 'Any'], ['queued', 'Planned next']] },
+  ],
+});
+
+buildNav('evolve');
+
+const ROWS = EVOLUTIONS.map((e) => ({ ...e, key: Store.id.evo(e.art) }));
+
+// Section header order — the same priority the generator uses to pick one category to group
+// a multi-tagged entry under (web/evolution-data.js's CATEGORY_PRIORITY).
+const SECTIONS = [
+  ['event', 'Time & events'],
+  ['buddy', 'Buddy'],
+  ['lure', 'Lure Module'],
+  ['item', 'Evolution item'],
+  ['quest', 'Research task'],
+  ['gender', 'Gender-locked'],
+];
+
+function primaryCategory(e) {
+  for (const [key] of SECTIONS) if (e.categories.includes(key)) return key;
+  return 'event';
+}
+
+function visible(e) {
+  const cond = UI.activeFilter('cond');
+  if (cond !== 'all' && !e.categories.includes(cond)) return false;
+  if (UI.activeFilter('queue') === 'queued' && !Store.hasQueued(e.key)) return false;
+  if (!UI.statusMatch(e.key, UI.activeFilter('status'))) return false;
+  if (!UI.searchMatch(e, [e.name, e.from, ...(e.types || []), ...e.conditions])) return false;
+  return true;
+}
+
+/** The "planning to evolve next" toggle — a page-specific control rendered inside the
+ * card's badge row, same slot UI.linkOut occupies on the Mega/Dynamax pages. Built from
+ * UI.el rather than a new ui.js primitive until a second page wants this too. */
+function queueBadge(e) {
+  const q = Store.hasQueued(e.key);
+  return UI.el('button', {
+    class: 'queuebtn' + (q ? ' active' : ''),
+    type: 'button',
+    'aria-pressed': String(q),
+    text: q ? '★ Queued' : '☆ Queue next',
+    title: q ? 'Remove from your evolve-next queue' : 'Plan to evolve this one next',
+    on: { click: (ev) => { ev.stopPropagation(); trackerToggleQueue(e.key); } },
+  });
+}
+
+function badgesFor(e) {
+  return [queueBadge(e), ...e.conditions.map((text) => UI.tag('tag-cond', text, text))];
+}
+
+function render() {
+  const list = document.getElementById('list');
+  list.textContent = '';
+  const shown = ROWS.filter(visible);
+
+  // Pinned above everything else, unfiltered by Status/Condition/search — a shortlist isn't
+  // narrowed by the same controls that narrow the catalog below it. Absent entirely when
+  // nothing is queued, so an empty page never shows a bare "0 planned" header.
+  const planned = ROWS.filter((e) => Store.hasQueued(e.key));
+  if (planned.length > 0) {
+    list.appendChild(UI.sectionHead({
+      title: 'Planning to evolve next',
+      meta: `${planned.length} queued`,
+    }));
+    list.appendChild(UI.grid('wide',
+      planned.map((e) => UI.monCard(e, { badges: badgesFor(e), sub: 'Evolves from ' + e.from }))));
+  }
+
+  for (const [key, title] of SECTIONS) {
+    const all = ROWS.filter((e) => primaryCategory(e) === key);
+    if (!all.length) continue;
+    const mons = shown.filter((e) => primaryCategory(e) === key);
+    if (!mons.length) continue;
+    list.appendChild(UI.sectionHead({
+      title,
+      meta: `${all.length} evolution${all.length > 1 ? 's' : ''}`,
+      count: `${Store.count(all.map((e) => e.key))} / ${all.length} collected`,
+    }));
+    list.appendChild(UI.grid('wide',
+      mons.map((e) => UI.monCard(e, { badges: badgesFor(e), sub: 'Evolves from ' + e.from }))));
+  }
+
+  if (!shown.length) list.appendChild(UI.empty('Nothing matches those filters.'));
+
+  const have = Store.count(ROWS.map((e) => e.key));
+  const need = ROWS.filter((e) => !Store.has(e.key));
+  UI.setStat('s-have', have, ROWS.length);
+  UI.setStat('s-need', need.length);
+  UI.setStat('s-queued', planned.length);
+  UI.setBar(have, ROWS.length);
+  document.getElementById('count-note').textContent =
+    `${ROWS.length} special evolutions tracked.`;
+}
+
+UI.setupControls({ onChange: render, prefix: 'evo:' });
+render();
+</script>
+</body>
+</html>

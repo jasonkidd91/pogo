@@ -39,12 +39,14 @@ const Store = (() => {
     mega: (name) => 'mega:' + slug(name),
     dmax: (artSlug) => 'dmax:' + artSlug,
     gmax: (name) => 'gmax:' + slug(name),
+    evo: (artSlug) => 'evo:' + artSlug,
   };
 
   let set = new Set();
+  let queued = new Set();  // "planning to evolve next" — independent of the catch-tick set
   let user = null;      // { uid, name, email, photo } once signed in
   let loaded = false;   // the first Firestore snapshot has landed
-  let backend = null;   // { save(keys), saveNow(patch) } — installed by auth.js
+  let backend = null;   // { save(keys), saveQueued(keys), saveNow(patch) } — installed by auth.js
   let reminders = [];   // events-page reminders; shape is remind.js's business
   let ntfy = null;      // the ntfy topic this account publishes its reminders to
 
@@ -52,6 +54,7 @@ const Store = (() => {
 
   /** Push the whole set down to Firestore. One write, however many keys changed. */
   const save = () => backend && backend.save([...set]);
+  const saveQueued = () => backend && backend.saveQueued([...queued]);
 
   return {
     id,
@@ -80,6 +83,25 @@ const Store = (() => {
       return true;
     },
 
+    /* ---------- queue ("planning to evolve next") ---------- */
+    //
+    // A second, independent set on the same document — mirrors has/count/toggle above
+    // exactly, rather than teaching those three to take which collection. You can queue
+    // something you haven't caught yet and still catch it later without the two states
+    // fighting over one field.
+
+    hasQueued: (k) => queued.has(k),
+    countQueued: (keys) => keys.reduce((n, k) => n + (queued.has(k) ? 1 : 0), 0),
+
+    /** @returns false when signed out — the caller should prompt instead. */
+    toggleQueue(k) {
+      if (!user) return false;
+      queued.has(k) ? queued.delete(k) : queued.add(k);
+      emit();
+      saveQueued();
+      return true;
+    },
+
     /**
      * @param prefixes string, array of strings, or null to clear everything.
      *                 Full keys work too — they're just prefixes that match one entry.
@@ -90,11 +112,14 @@ const Store = (() => {
       if (prefixes) {
         const list = [].concat(prefixes);
         [...set].forEach((k) => list.some((p) => k.startsWith(p)) && set.delete(k));
+        [...queued].forEach((k) => list.some((p) => k.startsWith(p)) && queued.delete(k));
       } else {
         set.clear();
+        queued.clear();
       }
       emit();
       save();
+      saveQueued();
       return true;
     },
 
@@ -138,11 +163,13 @@ const Store = (() => {
     _install(b) { backend = b; },
     /** Called on every auth transition. Progress arrives separately, via _receive. */
     _setUser(u) {
-      user = u; loaded = false; set = new Set(); reminders = []; ntfy = null; emit();
+      user = u; loaded = false; set = new Set(); queued = new Set();
+      reminders = []; ntfy = null; emit();
     },
     /** A Firestore snapshot landed. `doc` is the whole document, or null for a new account. */
     _receive(keys, doc) {
       set = new Set(keys);
+      queued = new Set((doc && doc.queued) || []);
       reminders = (doc && doc.reminders) || [];
       ntfy = (doc && doc.ntfy && doc.ntfy.topic) || null;
       loaded = true;
@@ -162,6 +189,13 @@ const Store = (() => {
  */
 function trackerToggle(key) {
   if (Store.toggle(key)) return true;
+  if (typeof Auth !== 'undefined') Auth.prompt();
+  return false;
+}
+
+/** Same gate, for the "planning to evolve next" queue — see trackerToggle above. */
+function trackerToggleQueue(key) {
+  if (Store.toggleQueue(key)) return true;
   if (typeof Auth !== 'undefined') Auth.prompt();
   return false;
 }
@@ -210,6 +244,7 @@ function buildNav(active) {
     ['value', 'value.html', 'Deal Check'],
     ['megas', 'megas.html', 'Mega Pokémon'],
     ['dynamax', 'dynamax.html', 'Dynamax'],
+    ['evolve', 'evolutions.html', 'Special Evolutions'],
     ['notify', 'notifications.html', 'Notifications'],
     ['archive', 'archive.html', 'Archive'],
   ];

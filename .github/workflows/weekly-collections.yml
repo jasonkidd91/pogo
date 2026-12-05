@@ -1,8 +1,9 @@
 name: Weekly collection refresh
 
-# Regenerates the Mega and Dynamax lists (web/mega-data.js, web/max-data.js) and opens a PR
-# if the roster or any card's data changed. Sunday 20:00 UTC == Monday 04:00 MYT, an hour
-# after the daily maintenance run so the two never race on main.
+# Regenerates the Mega, Dynamax and Special Evolutions lists (web/mega-data.js,
+# web/max-data.js, web/evolution-data.js) and opens a PR if the roster or any card's data
+# changed. Sunday 20:00 UTC == Monday 04:00 MYT, an hour after the daily maintenance run so
+# the two never race on main.
 #
 # Deliberately NOT a Claude run and NOT a push to main:
 # - The generators are deterministic and already refuse to write bad data (sprite check,
@@ -36,7 +37,7 @@ jobs:
       # GITHUB_TOKEN pushes or opens does not trigger other workflows.
       GH_TOKEN: ${{ secrets.POGO_GITHUB_PAT }}
       BRANCH: auto/collections-refresh
-      FILES: web/mega-data.js web/max-data.js
+      FILES: web/mega-data.js web/max-data.js web/evolution-data.js
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -49,7 +50,7 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Regenerate Mega and Dynamax lists
+      - name: Regenerate Mega, Dynamax and Special Evolutions lists
         id: gen
         env:
           # Bulbapedia sits behind Cloudflare, which answers runner requests (and at least
@@ -59,11 +60,15 @@ jobs:
           # output (the last good Bulbapedia parse) and still rebuilds every Game Master
           # field: stats, typing, family, rank. The roster itself is then frozen, which the
           # Serebii cross-check and the issue below exist to make visible.
+          #
+          # update_evolutions.py ignores this var entirely — it has no Bulbapedia fetch to
+          # fall back from, so it always runs live and never prints the "carrying the roster
+          # over" line the blocked-detection step below greps for.
           BULBAPEDIA_FALLBACK: '1'
         run: |
           set -o pipefail
           : > "$RUNNER_TEMP/gen.log"
-          for script in update_megas.py update_dynamax.py; do
+          for script in update_megas.py update_dynamax.py update_evolutions.py; do
             python3 "scripts/$script" 2>&1 | tee -a "$RUNNER_TEMP/gen.log"
           done
           if grep -q 'carrying the roster over' "$RUNNER_TEMP/gen.log"; then
@@ -165,6 +170,9 @@ jobs:
 
           def entries(text):
               # Each card is one JSON object on its own line, starting {"name": ...
+              # Keyed by (name, form) rather than name alone — evolution-data.js has several
+              # cards sharing a name (Lycanroc's three times of day, Pyroar's two genders),
+              # which name-only keying would silently collapse into one.
               out = {}
               for line in text.splitlines():
                   line = line.strip().rstrip(",")
@@ -173,48 +181,56 @@ jobs:
                           d = json.loads(line)
                       except ValueError:
                           continue
-                      out[d["name"]] = d
+                      out[(d["name"], d.get("form"))] = d
               return out
 
           import os
-          print("Weekly regeneration of the Mega and Dynamax lists from Bulbapedia and the "
-                "Game Master (newest of the alexelgt and PokeMiners mirrors).\n")
+          print("Weekly regeneration of the Mega, Dynamax and Special Evolutions lists from "
+                "Bulbapedia and the Game Master (newest of the alexelgt and PokeMiners "
+                "mirrors) — evolution-data.js is Game-Master-only, no Bulbapedia involved.\n")
           if os.environ.get("BLOCKED") == "true":
               print("> **Bulbapedia was blocked this week.** The roster was carried over from "
                     "the previous build; only the Game Master side (stats, typing, rank) is "
                     "new. See the `collections-blocked` issue.\n")
-          for path, label in [("web/mega-data.js", "Mega"), ("web/max-data.js", "Dynamax")]:
+          def fmt(key):
+              name, form = key
+              return f"{name} ({form})" if form else name
+
+          for path, label in [("web/mega-data.js", "Mega"), ("web/max-data.js", "Dynamax"),
+                               ("web/evolution-data.js", "Special Evolutions")]:
               old = subprocess.run(["git", "show", f"HEAD:{path}"], capture_output=True,
                                    text=True).stdout
               new = open(path).read()
               a, b = entries(old), entries(new)
               added = sorted(set(b) - set(a))
               removed = sorted(set(a) - set(b))
-              changed = sorted(n for n in set(a) & set(b) if a[n] != b[n])
-              unknown = sorted(n for n, d in b.items() if d.get("rank") == "?")
+              changed = sorted(k for k in set(a) & set(b) if a[k] != b[k])
+              unknown = sorted(k for k, d in b.items() if d.get("rank") == "?")
               print(f"### {label} (`{path}`)\n")
               if not (added or removed or changed):
                   print("No card changes.\n")
-              for title, names in [("Added", added), ("Removed", removed)]:
-                  if names:
-                      print(f"**{title}:** " + ", ".join(names) + "\n")
+              for title, keys in [("Added", added), ("Removed", removed)]:
+                  if keys:
+                      print(f"**{title}:** " + ", ".join(fmt(k) for k in keys) + "\n")
               if changed:
                   print("**Changed:**\n")
-                  for n in changed:
-                      keys = sorted(k for k in set(a[n]) | set(b[n]) if a[n].get(k) != b[n].get(k))
-                      diffs = "; ".join(f"`{k}` {a[n].get(k)!r} → {b[n].get(k)!r}" for k in keys)
-                      print(f"- {n}: {diffs}")
+                  for k in changed:
+                      diffkeys = sorted(x for x in set(a[k]) | set(b[k]) if a[k].get(x) != b[k].get(x))
+                      diffs = "; ".join(f"`{x}` {a[k].get(x)!r} → {b[k].get(x)!r}" for x in diffkeys)
+                      print(f"- {fmt(k)}: {diffs}")
                   print()
               if unknown:
                   print("**Rank `?`** (Game Master has no entry yet; it fills in on a later "
-                        "run): " + ", ".join(unknown) + "\n")
+                        "run): " + ", ".join(fmt(k) for k in unknown) + "\n")
 
           print(open(os.path.join(os.environ["RUNNER_TEMP"], "serebii.md")).read())
           print("### Before merging\n")
-          print("- [ ] Check that any added Pokémon has actually been released (Bulbapedia "
-                "is the source; the generator already drops HTML-commented, unreleased rows).")
-          print("- [ ] Open `megas.html` / `dynamax.html` and look at the new cards "
-                "(`verify-site` skill).\n")
+          print("- [ ] Check that any added Mega/Dynamax Pokémon has actually been released "
+                "(Bulbapedia is the source; the generator already drops HTML-commented, "
+                "unreleased rows). evolution-data.js has no such check to make — it has no "
+                "Bulbapedia roster, only Game Master fields.")
+          print("- [ ] Open `megas.html` / `dynamax.html` / `evolutions.html` and look at "
+                "the new or changed cards (`verify-site` skill).\n")
           print("🤖 Generated with [Claude Code](https://claude.com/claude-code)")
           PY
           cat "$RUNNER_TEMP/body.md"
@@ -226,7 +242,7 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git checkout -B "$BRANCH"
           git add $FILES
-          git commit -m "Refresh Mega and Dynamax lists"
+          git commit -m "Refresh Mega, Dynamax and Special Evolutions lists"
           # One standing branch: a PR left unmerged for a week gets rebuilt from the current
           # main, rather than a second PR piling up next to it.
           git push --force origin "$BRANCH"
@@ -236,6 +252,6 @@ jobs:
             echo "Updated PR #$existing"
           else
             gh pr create --base main --head "$BRANCH" \
-              --title "Refresh Mega and Dynamax lists" \
+              --title "Refresh Mega, Dynamax and Special Evolutions lists" \
               --body-file "$RUNNER_TEMP/body.md"
           fi

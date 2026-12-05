@@ -27,6 +27,11 @@ python3 -m http.server 8777 --directory web
 python3 scripts/update_megas.py
 python3 scripts/update_dynamax.py
 
+# Regenerate the Special Evolutions list (buddy distance, lure module, time of day, a
+# research task, an evolution item, a gender lock) from the Game Master's own evolutionBranch
+# data. No Bulbapedia dependency — cannot be blocked the way the two above can.
+python3 scripts/update_evolutions.py
+
 # Refresh the events-page FALLBACK snapshot. The page fetches the feed live on every load;
 # this is only what it shows if that fails, so this is not how the page stays current.
 python3 scripts/update_events.py
@@ -118,6 +123,13 @@ Both generators verify every sprite URL and raise rather than write bad data. Ke
 Its sources are different in kind from the other two — see "The Squad page" below — but the rule
 is identical: change the generator, never the file.
 
+`web/evolution-data.js` carries the same `GENERATED` header and comes from
+`scripts/update_evolutions.py`. Unlike the other three it has **no Bulbapedia dependency at
+all** — every condition (buddy distance, lure module, time of day, a research task, an
+evolution item, a gender lock) is a structured field on the Game Master's own
+`evolutionBranch`, read through a fixed enum map, never scraped or typed out by hand. See
+"Special evolutions" below and the `update-evolutions` skill.
+
 `web/data.js` (the Mega Finale event) is hand-written but carries its verification sources and
 date in the header — preserve that convention for new event data.
 
@@ -153,6 +165,7 @@ same `hub` field `dynamax.html` uses — see "The events page is live data" belo
   mega:mega-beedrill    Megas and Primals (event pages and megas.html share these)
   dmax:bulbasaur        Dynamax-capable
   gmax:venusaur         Gigantamax — deliberately separate from the Dynamax entry
+  evo:espeon            Special Evolutions — keyed by the evolved form's art slug
   ```
 
   A page-local or day-scoped key breaks cross-page sync and is a bug. Progress is long-lived:
@@ -348,6 +361,37 @@ Two judgment calls recorded in `scripts/update_squad.py`'s docstring, both visib
 Crowding out is by **evolution line**, using the `fam` field the other two generators compute from
 the Game Master's evolution graph, falling back to the Pokedex number in Hub's own URL.
 
+### Special evolutions
+
+`evolutions.html` tracks every Pokémon GO evolution that needs more than plain candy — a
+buddy walk, a lure module, a time of day, a research task, an evolution item, a gender lock.
+It is a tracker like the Mega and Dynamax pages (`data-tracker`, ticks keyed `evo:<art slug>`
+in `store.js`'s `id.evo`), not a reference page like Squad.
+
+**This is the furthest extension yet of "evolution families are STABLE and computed, not
+typed out."** Every one of those conditions turned out to be a structured field on the
+species' own `evolutionBranch` in the Game Master — `kmBuddyDistanceRequirement`,
+`lureItemRequirement`, `onlyDaytime`/`onlyNighttime`/`onlyFullMoon`/`onlyUpsideDown`/
+`onlyDuskPeriod`, `evolutionItemRequirement`, `genderRequirement`, and a `questDisplay` that
+points at a separate quest template with a typed goal (`QUEST_CATCH_POKEMON` +
+`WITH_POKEMON_TYPE: FIGHTING`, target 20 → "catch 20 Fighting-type Pokémon"). So this
+generator has **no Bulbapedia dependency at all** — a first among the collection pages, and
+immune to the Cloudflare block that `weekly-collections.yml` works around for Mega/Dynamax.
+Condition text comes from a fixed enum-to-label map (`scripts/update_evolutions.py`'s
+`LURE_ITEMS`/`EVO_ITEMS`/`quest_text()`), the same pattern as `_typename()` in
+`gamemaster.py` — never composed prose, never typed out from memory.
+
+**Zygarde's form changes are deliberately excluded.** Its 10%→50%→Complete branches are
+modelled as an `evolutionBranch` too, but `evolution` points back at Zygarde's own
+pokemonId — that's a Mega-Level-style form change on the same catch, not a new species, and
+showing it would read as a confusing "Zygarde evolves into Zygarde" card.
+
+See the `update-evolutions` skill for the canonical/regional-form/dedupe/tripwire algorithm
+that keeps the roster accurate without a Bulbapedia scrape — including the one genuinely
+surprising finding, that most Game Master species carry a literal duplicate
+`pokemonSettings` entry with the same `evolutionBranch`, which `gamemaster.species()` already
+collapses.
+
 ### Free tier is the budget
 
 The Firebase project is on Spark: 50k Firestore reads, 20k writes, 20k deletes a day. The design
@@ -518,12 +562,18 @@ workflows, which would silently stop `pages.yml` from deploying an automated com
      Claude Code cloud container; test changes with `--news <saved page>`.
 
 - **`weekly-collections.yml`** — Sundays `0 20 * * 0` UTC, plus `workflow_dispatch`. Runs
-  `update_megas.py` and `update_dynamax.py` directly (no Claude run: the generators are
-  deterministic and raise rather than write bad data). It opens or updates one PR on the
-  standing `auto/collections-refresh` branch, and never pushes to `main`, because a new
-  roster entry and its rank deserve a human look. A change that only bumps the Game Master
-  sha in the header is ignored. The PR body lists added, removed and changed cards and any
-  `?` ranks. **Bulbapedia's Cloudflare blocks the runners** (first seen 2026-11-12: a "Just a
+  `update_megas.py`, `update_dynamax.py` and `update_evolutions.py` directly (no Claude run:
+  the generators are deterministic and raise rather than write bad data). It opens or updates
+  one PR on the standing `auto/collections-refresh` branch, and never pushes to `main`,
+  because a new roster entry and its rank deserve a human look. A change that only bumps the
+  Game Master sha in the header is ignored. The PR body lists added, removed and changed
+  cards and any `?` ranks, across all three files. **`update_evolutions.py` has no
+  Bulbapedia dependency** — it rides this same weekly job purely because its roster is SLOW
+  (new condition-based evolutions ship a handful of times a year) and the owner would rather
+  not maintain a fourth schedule, not because it shares Bulbapedia's failure mode; it always
+  runs live, `BULBAPEDIA_FALLBACK` or not, and never trips the block-detection step below,
+  which only ever greps the other two generators' own log lines. **Bulbapedia's Cloudflare
+  blocks the runners** (first seen 2026-11-12: a "Just a
   moment..." challenge page), and so did the only other connection tried. Do not try to get
   past the challenge; the block is deliberate. The job runs with `BULBAPEDIA_FALLBACK=1`: a
   blocked generator carries Bulbapedia's fields (roster, energy, dates, Super Max attack,
@@ -582,6 +632,7 @@ workflows, which would silently stop `pages.yml` from deploying an automated com
 | `family-search` | The Match chips — evolution families, the `fam` field, `UI.searchMatch` |
 | `event-reminders` | The Remind me button — ntfy.sh, the topic, the three-day scheduling limit |
 | `update-megas` / `update-dynamax` | Regenerating the two collection data files |
+| `update-evolutions` | The Special Evolutions page — buddy/lure/time/quest/item/gender conditions computed from the Game Master, no Bulbapedia dependency |
 | `update-ranks` | The S/A/B/C/D rank — the Game Master, the scoring model, the bands |
 | `update-squad` | The Squad page's by-type picks — Pokemon GO Hub's tier lists, the deliberate exception to `update-ranks`'s rule, `monthly-squad.yml` |
 | `new-event-tracker` | Building a catch-list page for an event **when asked** — including via a `tracker-request` issue comment, see "Automation" |

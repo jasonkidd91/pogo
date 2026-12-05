@@ -39,6 +39,8 @@
  *                     never read as the same grade
  *   .raid      9.5px  battle class + stars      .energy    11px      Mega Energy cost
  *   .tag-new / .tag-attack / .tag-weather / .tag-role      10px      card badges
+ *   .tag-cond                                              10px      evolutions.html condition badges
+ *   .queuebtn                                              10px      evolutions.html "planning to evolve next" toggle
  *   .etype / .gtag / .ctag                                 events page labels
  *
  * Add a component here only together with the function in ui.js that renders it.
@@ -389,6 +391,22 @@ footer .srcs { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; }
 .tag-attack { color: var(--e300); border: 1px solid rgba(244,114,182,.45); }
 .tag-weather { color: #7dd3fc; border: 1px solid rgba(125,211,252,.45); }
 .tag-role { color: #7dd3fc; border: 1px solid rgba(125,211,252,.45); }
+
+/* evolutions.html's condition badges — "Buddy · 10 km walked", "By day", a research task. */
+.tag-cond {
+  font-size: var(--fs-pill); font-weight: 700; letter-spacing: .03em;
+  padding: 2px 6px; border-radius: var(--r-xs);
+  color: var(--super); border: 1px solid rgba(167,139,250,.45);
+}
+
+/* evolutions.html's "planning to evolve next" toggle — a button, not a label, so it resets
+   the browser chrome and needs its own cursor/font instead of inheriting .tag-cond's. */
+.queuebtn {
+  font: inherit; font-size: var(--fs-pill); font-weight: 700; letter-spacing: .03em;
+  padding: 2px 6px; border-radius: var(--r-xs); cursor: pointer;
+  background: transparent; color: var(--e200); border: 1px solid rgba(251,191,36,.45);
+}
+.queuebtn.active { background: var(--e200); color: #0b1020; border-color: var(--e200); }
 
 /* Raid class pill. Colour tracks the star rating, so the ladder is readable at a glance. */
 .raid {
