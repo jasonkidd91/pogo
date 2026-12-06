@@ -458,18 +458,21 @@ item's name underneath (the badge alone is ambiguous — +3 of *what*). `qty: '?
 `+?` rather than a guessed number, for the one case (level 70's Pinap Berry) where the real
 screenshot had the count hidden behind on-screen UI.
 
-**The icon set has two trust tiers, and `levels.js`'s header comment on `ICON_IMG` spells out
-why.** Every third-party source tried here had at least one stale icon under a plausible-
-looking name: a well-known community asset dump (ZeChrales/PogoAssets) renders Incense as an
-old amber jar the live game no longer shows; a second, more actively-maintained one
-(PokeMiners/pogo_assets) gets most balls/potions right but still has a stale Max Revive and
-Max Particles under those exact file names. So: icons for items that appeared in a real
-screenshot are cropped from that screenshot; icons for items that never appeared in one come
-from dittobase.com, chosen because its art style visually matches the screenshot-confirmed set
-rather than the stale ones; Pokémon Storage is the one single-source exception (PokeMiners only
-— dittobase has no entry for it at all). Everything else falls back to the emoji in `ICONS`,
-now just the avatar cosmetics (no inventory item is left unconfirmed). All icons are downloaded
-once into `web/icons/`, not hotlinked live, same reasoning as every other sprite on this site.
+**A screenshot's job here is identification, not final art — the two are deliberately kept
+separate.** The owner's own game screenshots settle WHICH item sits in a reward slot (see the
+incident history below), but the crop itself sits on the reward tray's circular yellow badge
+background, which reads as an obvious crop next to every other icon's clean transparent art —
+the owner flagged this directly ("why is there still cropped image"). Once a screenshot
+confirms an identity, the shipped icon is the matching clean catalog image instead — dittobase.com
+where it has one, PokeMiners/pogo_assets where it doesn't (Pokémon Storage is the one
+single-source case; dittobase carries no entry for it at all) — re-verified shape-for-shape
+against the screenshot crop first, never swapped in on the name alone. The one exception, by
+the owner's own call: avatar cosmetics (Shoes, a Level 65 jacket). No catalog anywhere carries
+avatar clothing, and the owner has said the exact art doesn't matter for these, so they keep
+their screenshot crop, badge background and all. Every inventory item below is otherwise
+background-free. Everything else — the handful of cosmetics with no screenshot either — falls
+back to the emoji in `ICONS`. All icons are downloaded once into `web/icons/`, not hotlinked
+live, same reasoning as every other sprite on this site.
 
 **A screenshot crop being first-party does not make the identification of *which item it is*
 first-party too — this shipped wrong TWICE, back to back.** A gold multi-pointed star cropped
@@ -514,6 +517,16 @@ by re-cropping tighter (Shoes, which has no outside catalog to fall back on) or 
 dittobase's clean version of the same shape for the other four, each re-verified against the
 original screenshot crop before being trusted as equivalent rather than assumed so because the
 name matched.
+
+**The owner then pointed out the halo fix didn't go far enough: nine more icons still had the
+yellow badge background baked in** — Ultra Ball, Lucky Egg, Incense, Super Incubator, Premium
+Raid Pass, Nanab Berry, Postcard Storage, Master Ball, Item Storage. These never had a crop
+*defect* (no halo, nothing cut off) — they were simply still the screenshot crop itself, never
+swapped for the clean catalog equivalent that had already been confirmed to match each one
+during identification. Swapped all nine to their already-verified PokeMiners/dittobase source
+(re-checked once more against the screenshot shape before swapping, not assumed from the
+earlier identification alone) — see the paragraph above on why a screenshot's job ends at
+identification. This is the origin of the Shoes/Jacket exception documented there.
 
 **`web/level-data.js` is hand-written, not generated, and that is deliberate.** Unlike the
 Mega/Dynamax/Evolutions data files there is no wiki `action=raw` endpoint to parse
