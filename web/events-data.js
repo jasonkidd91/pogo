@@ -4,7 +4,7 @@
  * GENERATED — do not hand-edit. Regenerate with: python3 scripts/update_events.py
  * Source: https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/events.json
  *         (ScrapedDuck, which scrapes https://leekduck.com/events/)
- * Fetched: 2026-12-08 06:22 local
+ * Fetched: 2026-12-09 04:01 local
  *
  * EVENTS ARE LIVE DATA. events.js fetches the feed above on every page load and renders
  * that; this file is only what it shows while the fetch is in flight or if it fails, and
@@ -23,7 +23,7 @@
  * rotations are published. events.js branches on the suffix; do not normalise it away.
  */
 
-const EVENTS_FETCHED = "2026-12-08 06:22";
+const EVENTS_FETCHED = "2026-12-09 04:01";
 const EVENTS_SOURCE = "https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/events.json";
 
 const EVENTS_SNAPSHOT = [
@@ -41,7 +41,7 @@ const EVENTS_SNAPSHOT = [
   {"id": "gbl-daydream-destinations_great-league-mega-edition_mountain-cup-great-league-edition", "name": "Great League: Mega Edition and Mountain Cup: Great League Edition | Daydream Destinations", "type": "go-battle-league", "heading": "GO Battle League", "link": "https://leekduck.com/events/gbl-daydream-destinations_great-league-mega-edition_mountain-cup-great-league-edition/", "start": "2026-12-08T21:00:00.000Z", "end": "2026-12-15T21:00:00.000Z"},
   {"id": "mega-gengar-in-mega-raids-december-2026", "name": "Mega Gengar in Mega Raids", "type": "raid-battles", "heading": "Raid Battles", "link": "https://leekduck.com/events/mega-gengar-in-mega-raids-december-2026/", "start": "2026-12-09T06:00:00.000", "end": "2026-12-15T22:00:00.000", "mons": ["Mega Gengar"], "blurb": "Raid bosses change at 6:00 a.m. local time.", "has": ["raids", "shiny"]},
   {"id": "pokemon-champions-celebration-5-star-raid-battles-december-2026", "name": "Pokémon Champions Celebration 5-star Raid Battles", "type": "raid-battles", "heading": "Raid Battles", "link": "https://leekduck.com/events/pokemon-champions-celebration-5-star-raid-battles-december-2026/", "start": "2026-12-09T06:00:00.000", "end": "2026-12-15T22:00:00.000", "mons": ["Latias", "Latios", "Heatran", "Cobalion", "Terrakion", "Virizion", "Regieleki", "Regidrago"], "blurb": "They are part of the Seasonal rotation; the daily schedule has not been announced yet. The Special Background will only be available for the duration of the Pokémon Champions Celebration Event, which ends on December 14 at 8:00 p.m. local time.", "has": ["raids", "shiny"]},
-  {"id": "raidhour20261209", "name": "Unannounced Raid Hour", "type": "raid-hour", "heading": "Raid Hour", "link": "https://leekduck.com/events/raidhour20261209/", "start": "2026-12-09T18:00:00.000", "end": "2026-12-09T19:00:00.000"},
+  {"id": "raidhour20261209", "name": "Latias, Latios, Heatran, Cobalion, Terrakion, Virizion, Regieleki, and Regidrago Raid Hour", "type": "raid-hour", "heading": "Raid Hour", "link": "https://leekduck.com/events/raidhour20261209/", "start": "2026-12-09T18:00:00.000", "end": "2026-12-09T19:00:00.000"},
   {"id": "pokemonspotlighthour2026-12-10", "name": "Starly Spotlight Hour", "type": "pokemon-spotlight-hour", "heading": "Pokémon Spotlight Hour", "link": "https://leekduck.com/events/pokemonspotlighthour2026-12-10/", "start": "2026-12-10T18:00:00.000", "end": "2026-12-10T19:00:00.000", "bonus": "2× Catch Stardust", "mons": ["Starly"]},
   {"id": "minior-showers-geminids-2026", "name": "Minior Showers: Geminids 2026", "type": "event", "heading": "Event", "link": "https://leekduck.com/events/minior-showers-geminids-2026/", "start": "2026-12-11T17:00:00.000", "end": "2026-12-16T23:59:00.000", "blurb": "Encounter Minior during the Geminids meteor shower, with increased Stardust for catching Minior and boosted encounters from 5:00 p.m. to 9:00 p.m. each day.", "has": ["bonuses", "spawns"], "caveats": [{"k": "debut", "t": "A different core color will debut during each of the six meteor showers listed below."}]},
   {"id": "december-communityday2026", "name": "December Community Day 2026", "type": "community-day", "heading": "Community Day", "link": "https://leekduck.com/events/december-communityday2026/", "start": "2026-12-12T14:00:00.000", "end": "2026-12-13T17:00:00.000", "mons": ["Vulpix", "Alolan Vulpix", "Grookey", "Scorbunny", "Lechonk", "Tinkatink", "Piplup", "Zorua", "Pawniard", "Sobble", "Nickit", "Frigibax", "Gible", "Deino"], "bonuses": ["Increased Spawns", "2x XP for catching Pokémon", "2x Stardust for catching Pokémon", "1/2 Hatch Distance when Eggs are placed into Incubators during the event period", "2x Catch Candy", "2x Chance for Trainers level 31 and up to receive Candy XL from catching Pokémon", "3-hour Incense**", "1-hour Lures*", "Up to two Special Trades can be made per day*", "Trades made will require 50% less Stardust*"], "blurb": "Pokémon from Community Days in 2026 return for an end of the year celebration! The year is nearly behind us, which means it’s time to reflect on all the fun everyone had during this year’s Community Days.", "has": ["bonuses", "spawns", "research", "moves", "shiny"], "caveats": [{"k": "move", "t": "Evolve Vulpix to get a Ninetales that knows the Charged Attack Energy Ball."}]},
