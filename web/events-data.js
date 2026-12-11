@@ -4,7 +4,7 @@
  * GENERATED — do not hand-edit. Regenerate with: python3 scripts/update_events.py
  * Source: https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/events.json
  *         (ScrapedDuck, which scrapes https://leekduck.com/events/)
- * Fetched: 2026-12-10 08:06 local
+ * Fetched: 2026-12-11 09:36 local
  *
  * EVENTS ARE LIVE DATA. events.js fetches the feed above on every page load and renders
  * that; this file is only what it shows while the fetch is in flight or if it fails, and
@@ -23,7 +23,7 @@
  * rotations are published. events.js branches on the suffix; do not normalise it away.
  */
 
-const EVENTS_FETCHED = "2026-12-10 08:06";
+const EVENTS_FETCHED = "2026-12-11 09:36";
 const EVENTS_SOURCE = "https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/events.json";
 
 const EVENTS_SNAPSHOT = [
@@ -31,8 +31,6 @@ const EVENTS_SNAPSHOT = [
   {"id": "duolingo-timed-research-2026", "name": "Pokémon GO and Duolingo Timed Research", "type": "timed-research", "heading": "Timed Research", "link": "https://leekduck.com/events/duolingo-timed-research-2026/", "start": "2026-11-17T10:00:00.000", "end": "2026-12-31T23:59:00.000"},
   {"id": "go-pass-december-2026", "name": "GO Pass: December", "type": "go-pass", "heading": "GO Pass", "link": "https://leekduck.com/events/go-pass-december-2026/", "start": "2026-12-01T10:00:00.000", "end": "2027-01-05T10:00:00.000", "blurb": "Encounter Kyurem and hatch Eggs with the Timed Incubator in GO Pass: December!"},
   {"id": "season-25-daydream-destinations", "name": "Daydream Destinations", "type": "season", "heading": "Season", "link": "https://leekduck.com/events/season-25-daydream-destinations/", "start": "2026-12-01T10:00:00.000", "end": "2027-03-01T10:00:00.000", "blurb": "Welcome to Pokémon GO: Daydream Destinations! In Pokémon GO, Seasons are periods of time that feature new events, Pokémon debuts, and surprises that all follow a certain theme.", "has": ["bonuses", "eggs"]},
-  {"id": "mega-slowbro-in-mega-raids-december-2026", "name": "Mega Slowbro in Mega Raids", "type": "raid-battles", "heading": "Raid Battles", "link": "https://leekduck.com/events/mega-slowbro-in-mega-raids-december-2026/", "start": "2026-12-02T06:00:00.000", "end": "2026-12-08T22:00:00.000", "mons": ["Mega Slowbro"], "blurb": "Raid bosses change at 6:00 a.m. local time.", "has": ["raids", "shiny"]},
-  {"id": "regidrago-in-5-star-raid-battles-december-2026", "name": "Regidrago in 5-star Raid Battles", "type": "raid-battles", "heading": "Raid Battles", "link": "https://leekduck.com/events/regidrago-in-5-star-raid-battles-december-2026/", "start": "2026-12-02T06:00:00.000", "end": "2026-12-08T22:00:00.000", "mons": ["Regidrago"], "blurb": "Raid bosses change at 6:00 a.m. local time. There will also be a Raid Hour featuring Regidrago from 6:00 p.m. to 7:00 p.m. local time on December 2.", "has": ["raids", "shiny"]},
   {"id": "shadow-dialga-in-shadow-raids-december-2026", "name": "Shadow Dialga in Shadow Raids", "type": "raid-battles", "heading": "Raid Battles", "link": "https://leekduck.com/events/shadow-dialga-in-shadow-raids-december-2026/", "start": "2026-12-02T06:00:00.000", "end": "2027-01-05T22:00:00.000", "mons": ["Dialga"], "has": ["raids", "shiny"]},
   {"id": "pokemon-champions-celebration-event-2026", "name": "Pokémon Champions Celebration Event 2026", "type": "event", "heading": "Event", "link": "https://leekduck.com/events/pokemon-champions-celebration-event-2026/", "start": "2026-12-08T10:00:00.000", "end": "2026-12-14T20:00:00.000", "blurb": "Celebrate Pokémon Champions in Pokémon GO with the Pokémon Champions Celebration Event! Look for event-themed wild encounters, raids featuring Pokémon with a Special Background, an event GO Pass, and gifts for sending Pokémon from Pokémon HOME to…", "has": ["bonuses", "spawns", "raids", "research"]},
   {"id": "gbl-daydream-destinations_great-league-mega-edition_mountain-cup-great-league-edition", "name": "Great League: Mega Edition and Mountain Cup: Great League Edition | Daydream Destinations", "type": "go-battle-league", "heading": "GO Battle League", "link": "https://leekduck.com/events/gbl-daydream-destinations_great-league-mega-edition_mountain-cup-great-league-edition/", "start": "2026-12-08T21:00:00.000Z", "end": "2026-12-15T21:00:00.000Z"},
