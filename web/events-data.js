@@ -4,7 +4,7 @@
  * GENERATED — do not hand-edit. Regenerate with: python3 scripts/update_events.py
  * Source: https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/events.json
  *         (ScrapedDuck, which scrapes https://leekduck.com/events/)
- * Fetched: 2026-12-16 08:53 local
+ * Fetched: 2026-12-17 00:46 local
  *
  * EVENTS ARE LIVE DATA. events.js fetches the feed above on every page load and renders
  * that; this file is only what it shows while the fetch is in flight or if it fails, and
@@ -23,7 +23,7 @@
  * rotations are published. events.js branches on the suffix; do not normalise it away.
  */
 
-const EVENTS_FETCHED = "2026-12-16 08:53";
+const EVENTS_FETCHED = "2026-12-17 00:46";
 const EVENTS_SOURCE = "https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/events.json";
 
 const EVENTS_SNAPSHOT = [
@@ -32,9 +32,6 @@ const EVENTS_SNAPSHOT = [
   {"id": "go-pass-december-2026", "name": "GO Pass: December", "type": "go-pass", "heading": "GO Pass", "link": "https://leekduck.com/events/go-pass-december-2026/", "start": "2026-12-01T10:00:00.000", "end": "2027-01-05T10:00:00.000", "blurb": "Encounter Kyurem and hatch Eggs with the Timed Incubator in GO Pass: December!"},
   {"id": "season-25-daydream-destinations", "name": "Daydream Destinations", "type": "season", "heading": "Season", "link": "https://leekduck.com/events/season-25-daydream-destinations/", "start": "2026-12-01T10:00:00.000", "end": "2027-03-01T10:00:00.000", "blurb": "Welcome to Pokémon GO: Daydream Destinations! In Pokémon GO, Seasons are periods of time that feature new events, Pokémon debuts, and surprises that all follow a certain theme.", "has": ["bonuses", "eggs"]},
   {"id": "shadow-dialga-in-shadow-raids-december-2026", "name": "Shadow Dialga in Shadow Raids", "type": "raid-battles", "heading": "Raid Battles", "link": "https://leekduck.com/events/shadow-dialga-in-shadow-raids-december-2026/", "start": "2026-12-02T06:00:00.000", "end": "2027-01-05T22:00:00.000", "mons": ["Dialga"], "has": ["raids", "shiny"]},
-  {"id": "gbl-daydream-destinations_great-league-mega-edition_mountain-cup-great-league-edition", "name": "Great League: Mega Edition and Mountain Cup: Great League Edition | Daydream Destinations", "type": "go-battle-league", "heading": "GO Battle League", "link": "https://leekduck.com/events/gbl-daydream-destinations_great-league-mega-edition_mountain-cup-great-league-edition/", "start": "2026-12-08T21:00:00.000Z", "end": "2026-12-15T21:00:00.000Z"},
-  {"id": "mega-gengar-in-mega-raids-december-2026", "name": "Mega Gengar in Mega Raids", "type": "raid-battles", "heading": "Raid Battles", "link": "https://leekduck.com/events/mega-gengar-in-mega-raids-december-2026/", "start": "2026-12-09T06:00:00.000", "end": "2026-12-15T22:00:00.000", "mons": ["Mega Gengar"], "blurb": "Raid bosses change at 6:00 a.m. local time.", "has": ["raids", "shiny"]},
-  {"id": "pokemon-champions-celebration-5-star-raid-battles-december-2026", "name": "Pokémon Champions Celebration 5-star Raid Battles", "type": "raid-battles", "heading": "Raid Battles", "link": "https://leekduck.com/events/pokemon-champions-celebration-5-star-raid-battles-december-2026/", "start": "2026-12-09T06:00:00.000", "end": "2026-12-15T22:00:00.000", "mons": ["Latias", "Latios", "Heatran", "Cobalion", "Terrakion", "Virizion", "Regieleki", "Regidrago"], "blurb": "They are part of the Seasonal rotation; the daily schedule has not been announced yet. The Special Background will only be available for the duration of the Pokémon Champions Celebration Event, which ends on December 14 at 8:00 p.m. local time.", "has": ["raids", "shiny"]},
   {"id": "minior-showers-geminids-2026", "name": "Minior Showers: Geminids 2026", "type": "event", "heading": "Event", "link": "https://leekduck.com/events/minior-showers-geminids-2026/", "start": "2026-12-11T17:00:00.000", "end": "2026-12-16T23:59:00.000", "blurb": "Red Core Minior debuts in the Northern Hemisphere and Blue Core Minior in the Southern Hemisphere. Catch Minior for extra Stardust…", "has": ["bonuses", "spawns"], "caveats": [{"k": "debut", "t": "Minior (Red Core) makes its Pokémon GO debut in the Northern Hemisphere, and Minior (Blue Core) debuts in the Southern Hemisphere."}]},
   {"id": "choose-your-path-daydream-destinations-2026-12-15", "name": "Choose Your Path: Daydream Destinations (December 15, 2026)", "type": "choose-your-path", "heading": "Choose Your Path", "link": "https://leekduck.com/events/choose-your-path-daydream-destinations-2026-12-15/", "start": "2026-12-15T10:00:00.000", "end": "2026-12-21T20:00:00.000"},
   {"id": "earn-xp-every-day", "name": "Earn XP Every Day", "type": "timed-research", "heading": "Timed Research", "link": "https://leekduck.com/events/earn-xp-every-day/", "start": "2026-12-15T10:00:00.000", "end": "2027-01-03T10:00:00.000"},
