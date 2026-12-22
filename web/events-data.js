@@ -4,7 +4,7 @@
  * GENERATED — do not hand-edit. Regenerate with: python3 scripts/update_events.py
  * Source: https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/events.json
  *         (ScrapedDuck, which scrapes https://leekduck.com/events/)
- * Fetched: 2026-12-22 01:12 local
+ * Fetched: 2026-12-22 23:42 local
  *
  * EVENTS ARE LIVE DATA. events.js fetches the feed above on every page load and renders
  * that; this file is only what it shows while the fetch is in flight or if it fails, and
@@ -23,7 +23,7 @@
  * rotations are published. events.js branches on the suffix; do not normalise it away.
  */
 
-const EVENTS_FETCHED = "2026-12-22 01:12";
+const EVENTS_FETCHED = "2026-12-22 23:42";
 const EVENTS_SOURCE = "https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/events.json";
 
 const EVENTS_SNAPSHOT = [
@@ -32,12 +32,10 @@ const EVENTS_SNAPSHOT = [
   {"id": "go-pass-december-2026", "name": "GO Pass: December", "type": "go-pass", "heading": "GO Pass", "link": "https://leekduck.com/events/go-pass-december-2026/", "start": "2026-12-01T10:00:00.000", "end": "2027-01-05T10:00:00.000", "blurb": "Encounter Kyurem and hatch Eggs with the Timed Incubator in GO Pass: December!"},
   {"id": "season-25-daydream-destinations", "name": "Daydream Destinations", "type": "season", "heading": "Season", "link": "https://leekduck.com/events/season-25-daydream-destinations/", "start": "2026-12-01T10:00:00.000", "end": "2027-03-01T10:00:00.000", "blurb": "Welcome to Pokémon GO: Daydream Destinations! In Pokémon GO, Seasons are periods of time that feature new events, Pokémon debuts, and surprises that all follow a certain theme.", "has": ["bonuses", "eggs"]},
   {"id": "shadow-dialga-in-shadow-raids-december-2026", "name": "Shadow Dialga in Shadow Raids", "type": "raid-battles", "heading": "Raid Battles", "link": "https://leekduck.com/events/shadow-dialga-in-shadow-raids-december-2026/", "start": "2026-12-02T06:00:00.000", "end": "2027-01-05T22:00:00.000", "mons": ["Dialga"], "has": ["raids", "shiny"]},
-  {"id": "choose-your-path-daydream-destinations-2026-12-15", "name": "Choose Your Path: Daydream Destinations (December 15, 2026)", "type": "choose-your-path", "heading": "Choose Your Path", "link": "https://leekduck.com/events/choose-your-path-daydream-destinations-2026-12-15/", "start": "2026-12-15T10:00:00.000", "end": "2026-12-21T20:00:00.000"},
   {"id": "earn-xp-every-day", "name": "Earn XP Every Day", "type": "timed-research", "heading": "Timed Research", "link": "https://leekduck.com/events/earn-xp-every-day/", "start": "2026-12-15T10:00:00.000", "end": "2027-01-03T10:00:00.000"},
   {"id": "gbl-daydream-destinations_ultra-league-mega-edition_holiday-cup-great-league-edition", "name": "Ultra League: Mega Edition and Holiday Cup: Great League Edition | Daydream Destinations", "type": "go-battle-league", "heading": "GO Battle League", "link": "https://leekduck.com/events/gbl-daydream-destinations_ultra-league-mega-edition_holiday-cup-great-league-edition/", "start": "2026-12-15T21:00:00.000Z", "end": "2026-12-22T21:00:00.000Z"},
   {"id": "ho-oh-in-5-star-raid-battles-december-2026", "name": "Ho-Oh in 5-star Raid Battles", "type": "raid-battles", "heading": "Raid Battles", "link": "https://leekduck.com/events/ho-oh-in-5-star-raid-battles-december-2026/", "start": "2026-12-16T06:00:00.000", "end": "2026-12-22T22:00:00.000", "mons": ["Ho-Oh"], "blurb": "Raid bosses change at 6:00 a.m. local time. There will also be a Raid Hour featuring Ho-Oh from 6:00 p.m. to 7:00 p.m. local time on December 16.", "has": ["raids", "shiny"]},
   {"id": "mega-skarmory-in-mega-raids-december-2026", "name": "Mega Skarmory in Mega Raids", "type": "raid-battles", "heading": "Raid Battles", "link": "https://leekduck.com/events/mega-skarmory-in-mega-raids-december-2026/", "start": "2026-12-16T06:00:00.000", "end": "2026-12-22T22:00:00.000", "mons": ["Mega Skarmory"], "blurb": "Raid bosses change at 6:00 a.m. local time.", "has": ["raids", "shiny"]},
-  {"id": "max-mondays-2026-12-21", "name": "Dynamax Alolan Sandshrew during Max Monday", "type": "max-mondays", "heading": "Max Mondays", "link": "https://leekduck.com/events/max-mondays-2026-12-21/", "start": "2026-12-21T06:00:00.000", "end": "2026-12-21T21:00:00.000"},
   {"id": "winter-holiday-2026", "name": "Winter Holiday 2026", "type": "event", "heading": "Event", "link": "https://leekduck.com/events/winter-holiday-2026/", "start": "2026-12-22T10:00:00.000", "end": "2026-12-28T20:00:00.000", "blurb": "Celebrate Winter Holiday with Tangela, Tangrowth, Paldean Wooper, and Clodsire wearing holiday attire! Shiny Rolycoly debuts, Mega Glalie can reach Super Max Level, and an event GO Pass offers rewards and milestone bonuses.", "has": ["bonuses", "spawns", "raids", "research", "shiny"], "caveats": [{"k": "costume", "t": "The “Send 5 Gifts to friends” task can reward an encounter with either regular Delibird or Delibird wearing a holiday ribbon."}, {"k": "shiny", "t": "Shiny Rolycoly becomes available in Pokémon GO for the first time!"}, {"k": "move", "t": "Evolve it to get Shiny Carkol and Shiny Coalossal."}]},
   {"id": "gbl-daydream-destinations_master-league-mega-edition_holiday-cup-great-league-edition", "name": "Master League: Mega Edition and Holiday Cup: Great League Edition | Daydream Destinations", "type": "go-battle-league", "heading": "GO Battle League", "link": "https://leekduck.com/events/gbl-daydream-destinations_master-league-mega-edition_holiday-cup-great-league-edition/", "start": "2026-12-22T21:00:00.000Z", "end": "2026-12-29T21:00:00.000Z"},
   {"id": "lugia-in-5-star-raid-battles-december-2026", "name": "Lugia in 5-star Raid Battles", "type": "raid-battles", "heading": "Raid Battles", "link": "https://leekduck.com/events/lugia-in-5-star-raid-battles-december-2026/", "start": "2026-12-23T06:00:00.000", "end": "2026-12-29T22:00:00.000", "mons": ["Lugia"], "blurb": "Raid bosses change at 6:00 a.m. local time. There will also be a Raid Hour featuring Lugia from 6:00 p.m. to 7:00 p.m. local time on December 23.", "has": ["raids", "shiny"]},
