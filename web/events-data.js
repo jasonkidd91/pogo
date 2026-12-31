@@ -4,7 +4,7 @@
  * GENERATED — do not hand-edit. Regenerate with: python3 scripts/update_events.py
  * Source: https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/events.json
  *         (ScrapedDuck, which scrapes https://leekduck.com/events/)
- * Fetched: 2026-12-30 00:12 local
+ * Fetched: 2026-12-31 00:21 local
  *
  * EVENTS ARE LIVE DATA. events.js fetches the feed above on every page load and renders
  * that; this file is only what it shows while the fetch is in flight or if it fails, and
@@ -23,7 +23,7 @@
  * rotations are published. events.js branches on the suffix; do not normalise it away.
  */
 
-const EVENTS_FETCHED = "2026-12-30 00:12";
+const EVENTS_FETCHED = "2026-12-31 00:21";
 const EVENTS_SOURCE = "https://raw.githubusercontent.com/bigfoott/ScrapedDuck/data/events.json";
 
 const EVENTS_SNAPSHOT = [
@@ -33,7 +33,6 @@ const EVENTS_SNAPSHOT = [
   {"id": "season-25-daydream-destinations", "name": "Daydream Destinations", "type": "season", "heading": "Season", "link": "https://leekduck.com/events/season-25-daydream-destinations/", "start": "2026-12-01T10:00:00.000", "end": "2027-03-01T10:00:00.000", "blurb": "Welcome to Pokémon GO: Daydream Destinations! In Pokémon GO, Seasons are periods of time that feature new events, Pokémon debuts, and surprises that all follow a certain theme.", "has": ["bonuses", "eggs"]},
   {"id": "shadow-dialga-in-shadow-raids-december-2026", "name": "Shadow Dialga in Shadow Raids", "type": "raid-battles", "heading": "Raid Battles", "link": "https://leekduck.com/events/shadow-dialga-in-shadow-raids-december-2026/", "start": "2026-12-02T06:00:00.000", "end": "2027-01-05T22:00:00.000", "mons": ["Dialga"], "has": ["raids", "shiny"]},
   {"id": "earn-xp-every-day", "name": "Earn XP Every Day", "type": "timed-research", "heading": "Timed Research", "link": "https://leekduck.com/events/earn-xp-every-day/", "start": "2026-12-15T10:00:00.000", "end": "2027-01-03T10:00:00.000"},
-  {"id": "gbl-daydream-destinations_master-league-mega-edition_holiday-cup-great-league-edition", "name": "Master League: Mega Edition and Holiday Cup: Great League Edition | Daydream Destinations", "type": "go-battle-league", "heading": "GO Battle League", "link": "https://leekduck.com/events/gbl-daydream-destinations_master-league-mega-edition_holiday-cup-great-league-edition/", "start": "2026-12-22T21:00:00.000Z", "end": "2026-12-29T21:00:00.000Z"},
   {"id": "lugia-in-5-star-raid-battles-december-2026", "name": "Lugia in 5-star Raid Battles", "type": "raid-battles", "heading": "Raid Battles", "link": "https://leekduck.com/events/lugia-in-5-star-raid-battles-december-2026/", "start": "2026-12-23T06:00:00.000", "end": "2026-12-29T22:00:00.000", "mons": ["Lugia"], "blurb": "Raid bosses change at 6:00 a.m. local time. There will also be a Raid Hour featuring Lugia from 6:00 p.m. to 7:00 p.m. local time on December 23.", "has": ["raids", "shiny"]},
   {"id": "mega-glalie-in-mega-raids-december-2026", "name": "Mega Glalie in Mega Raids", "type": "raid-battles", "heading": "Raid Battles", "link": "https://leekduck.com/events/mega-glalie-in-mega-raids-december-2026/", "start": "2026-12-23T06:00:00.000", "end": "2026-12-29T22:00:00.000", "mons": ["Mega Glalie"], "blurb": "Raid bosses change at 6:00 a.m. local time.", "has": ["raids", "shiny"]},
   {"id": "new-years-2027", "name": "New Year's 2027", "type": "event", "heading": "Event", "link": "https://leekduck.com/events/new-years-2027/", "start": "2026-12-29T10:00:00.000", "end": "2027-01-04T20:00:00.000", "blurb": "Celebrate the start of 2027 with Pokémon GO’s New Year’s event! Choose a branching Timed Research path, battle costumed Pokémon in one-star raids, hatch baby Pokémon from 2 km Eggs, and enjoy a higher guaranteed Lucky trade limit.", "has": ["bonuses", "eggs", "raids", "research", "shiny"], "caveats": [{"k": "costume", "t": "Choose a branching Timed Research path, battle costumed Pokémon in one-star raids, hatch baby Pokémon from 2 km Eggs, and enjoy a higher guaranteed Lucky trade limit."}, {"k": "shiny", "t": "There will be an increased chance to encounter Shiny Abra, Shiny Aipom, and Shiny Popplio from Field Research and Timed Research during the event!"}]},
